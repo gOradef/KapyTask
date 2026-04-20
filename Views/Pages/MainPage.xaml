@@ -39,6 +39,10 @@
                                 <Grid Padding="20,5" ColumnDefinitions="*, *, *, auto">
                                     <VerticalStackLayout Grid.Column="0">
                                         <Label Text="{Binding Name}" />
+                                        <Label Text="{Binding NotificationTime, StringFormat='🔔 {0}'}"
+                                               TextColor="BlanchedAlmond"
+                                               FontSize="10"
+                                               IsVisible="{Binding IsHasNotification}"/>
                                         <Label IsVisible="{Binding IsHasDescription}" Text="..." />
                                     </VerticalStackLayout>
 

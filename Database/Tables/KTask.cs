@@ -56,4 +56,24 @@ public class KTask
 
     [Ignore] 
     public bool IsHasDescription => Description is not null && Description != "";
+    
+    
+    public int? NotificationId { get; set; }
+    
+    // Храним как long (Unix timestamp в секундах)
+    public long? NotificationTimeUnix { get; set; }
+    
+    // Удобное свойство для работы с DateTime в коде
+    [Ignore]
+    public DateTime? NotificationTime
+    {
+        get => NotificationTimeUnix.HasValue 
+            ? DateTimeOffset.FromUnixTimeSeconds(NotificationTimeUnix.Value).LocalDateTime 
+            : null;
+        set => NotificationTimeUnix = value.HasValue 
+            ? new DateTimeOffset(value.Value).ToUnixTimeSeconds() 
+            : null;
+    }
+
+    [Ignore] public bool IsHasNotification => NotificationTimeUnix is not null;
 }
