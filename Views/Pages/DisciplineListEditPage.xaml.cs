@@ -11,8 +11,9 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
     private KapyTaskDatabase db;
     public ObservableCollection<KDiscipline> Disciplines { get; set; } = new();
     
-    private string _newDisciplineName;
-    public string NewDiscipline_Name
+    private string _newDisciplineName = null!;
+
+    public string NewDisciplineName
     {
         get => _newDisciplineName;
         set
@@ -51,14 +52,14 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
 
     private async void ButtonNewDiscipline_OnClicked(object? sender, EventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(NewDiscipline_Name))
+        if (string.IsNullOrWhiteSpace(NewDisciplineName))
             return;
         
         // Check if discipline already exists
-        if (Disciplines.Any(d => d.Name.Equals(NewDiscipline_Name, StringComparison.OrdinalIgnoreCase)))
+        if (Disciplines.Any(d => d.Name.Equals(NewDisciplineName, StringComparison.OrdinalIgnoreCase)))
             return;
         
-        await db.InsertDiscipline(new KDiscipline { Name = NewDiscipline_Name });
+        await db.InsertDiscipline(new KDiscipline { Name = NewDisciplineName });
         
         // Clear entry and hide it
         EntryNameNewDiscipline.IsVisible = false;
@@ -67,19 +68,13 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
         await LoadDisciplines();
         
         // Reset entry for next use
-        NewDiscipline_Name = string.Empty;
+        NewDisciplineName = string.Empty;
         EntryNameNewDiscipline.IsVisible = true;
         NewDisciplineAddedStatusLabel.IsVisible = false;
     }
     async void OnBackButtonClicked(object sender, EventArgs e)
     {
         await Navigation.PopAsync();
-    }
-    
-    public new event PropertyChangedEventHandler PropertyChanged;
-    protected void OnPropertyChanged([CallerMemberName] string propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 
     private async void ButtonDeleteItem_OnClicked(object? sender, EventArgs e)
@@ -89,7 +84,7 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
         
         if (discipline != null)
         {
-            bool confirm = await DisplayAlert("Подтверждение", 
+            bool confirm = await DisplayAlertAsync("Подтверждение", 
                 $"Удалить дисциплину '{discipline.Name}'?", "Да", "Нет");
                 
             if (confirm)

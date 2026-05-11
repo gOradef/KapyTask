@@ -7,7 +7,7 @@ namespace KapyTask.Views;
 public partial class SearchPage : ContentPage
 {
     private KapyTaskDatabase db;
-    public string Search_Text { get; set; }
+    public string SearchText { get; set; } = null!;
     public ObservableCollection<KTask> Tasks { get; set; } = new();
 
     public SearchPage()
@@ -35,6 +35,6 @@ public partial class SearchPage : ContentPage
 
     private void Search_OnTextChanged(object? sender, TextChangedEventArgs e)
     {
-        CurrentLabel.Text = Search_Text;
+        CurrentLabel.Text = SearchText;
     }
 }

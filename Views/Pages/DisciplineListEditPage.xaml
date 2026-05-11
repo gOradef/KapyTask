@@ -17,12 +17,12 @@
                 Style="{StaticResource Headline}" Margin="0, 20, 0, -20"/>
             <Label x:Name="DisciplinenCountLabel" HorizontalTextAlignment="Center"/>
             <Button Text="Добавить новую" x:Name="ButtonNewDiscipline" Clicked="ButtonNewDiscipline_OnClicked"/>
-            <Entry Placeholder="Введите название новой дисциплины" x:Name="EntryNameNewDiscipline" Text="{Binding NewDiscipline_Name}" x:DataType="xviews:DisciplineListEditPage"/>
+            <Entry Placeholder="Введите название новой дисциплины" x:Name="EntryNameNewDiscipline" Text="{Binding NewDisciplineName}" x:DataType="xviews:DisciplineListEditPage"/>
             <Label TextColor="Gray" HorizontalTextAlignment="Center" Text="Рекомендуется формат вида: `Матан_Л` / `Матан_П` / `Матан_Лаб` и тд"/>
             <Label 
                 x:Name="NewDisciplineAddedStatusLabel" 
                 TextColor="SeaGreen" 
-                Text="{Binding NewDiscipline_Name, StringFormat='Дисциплина {0} успешно добавлена.'}" 
+                Text="{Binding NewDisciplineName, StringFormat='Дисциплина {0} успешно добавлена.'}" 
                 IsVisible="False"/>
             
             <!-- List of disciplines -->

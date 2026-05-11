@@ -12,7 +12,7 @@
                 Style="{StaticResource Headline}"
                 SemanticProperties.HeadingLevel="Level1" />
             
-            <Entry Placeholder="" x:Name="Search" Text="{Binding Search_Text}" TextChanged="Search_OnTextChanged"/>
+            <Entry Placeholder="" x:Name="Search" Text="{Binding SearchText}" TextChanged="Search_OnTextChanged"/>
             
             <Label x:Name="CurrentLabel"/>
             <ListView ItemsSource="{Binding Tasks}">

@@ -23,5 +23,5 @@ public class KSchedule
         set => TimeOfClassTicks = value.ToTimeSpan().Ticks;
     }
     [Ignore, JsonIgnore]
-    public string DisciplineName { get; set; }
+    public string DisciplineName { get; set; } = null!;
 }

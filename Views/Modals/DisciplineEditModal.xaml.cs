@@ -110,11 +110,11 @@ public partial class DisciplineEditModal : ContentPage, INotifyPropertyChanged
     {
         if (string.IsNullOrWhiteSpace(Discipline.Name))
         {
-            await DisplayAlert("Ошибка", "Введите название дисциплины", "OK");
+            await DisplayAlertAsync("Ошибка", "Введите название дисциплины", "OK");
             return;
         }
         
-        var confirm = await DisplayAlert("Подтверждение",
+        var confirm = await DisplayAlertAsync("Подтверждение",
             "Обновить дисциплину?",
             "Да", "Нет");
             
@@ -123,12 +123,5 @@ public partial class DisciplineEditModal : ContentPage, INotifyPropertyChanged
             await _db.Disciplines.UpdateDiscipline(Discipline);
             await Navigation.PopModalAsync();
         }
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    protected virtual void OnPropertyChanged([CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
     }
 }
