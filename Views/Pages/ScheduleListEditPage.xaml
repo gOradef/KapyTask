@@ -54,13 +54,13 @@
             <Border Padding="15">
                 <VerticalStackLayout Spacing="10">
                     <Picker ItemsSource="{Binding Disciplines}" SelectedItem="{Binding SelectedDiscipline}" Title="Выберите дисциплину" ItemDisplayBinding="{Binding Name}" TextColor="ForestGreen"/>
-                    <Picker x:Name="DayOfWeekPicker" Title="Выберите день недели" SelectedItem="{Binding SelectedDayOfWeek_NewClass}"/>
+                    <!-- <Picker x:Name="DayOfWeekPicker" Title="Выберите день недели" SelectedItem="{Binding SelectedDayOfWeek_NewClass}"/>
                     
                     <Grid ColumnDefinitions="*, auto">
                         <Label Text="Четная неделя?" Grid.Column="0"/>
                         <CheckBox IsChecked="{Binding SelectedIsEvenWeek}" Grid.Column="1"/>
                     </Grid>
-                    
+                    -->
                     <TimePicker Time="{Binding SelectedTimeOfClass}" x:DataType="modals:ScheduleListEditPage"/>                    
                     <Button Text="Добавить новое занятие" x:Name="ButtonNewDiscipline" Clicked="ButtonNewScheduleClass_OnClicked"/>
                 </VerticalStackLayout>

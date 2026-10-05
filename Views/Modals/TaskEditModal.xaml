@@ -61,7 +61,13 @@
                                     SelectedItem="{Binding SelectedSuggestedDeadline}" />
                             </Grid>
                         </VerticalStackLayout>
-
+                        <!--  Display CreatedAt info -->
+                        <HorizontalStackLayout Padding="5" HorizontalOptions="End">
+                            <Label Text="Создано: " />
+                            <Label FontAttributes="Bold" 
+                                   HorizontalTextAlignment="End" 
+                                   Text="{Binding CreatedAt}" />
+                        </HorizontalStackLayout>
                         <!--  Display current deadline  -->
                         <HorizontalStackLayout Padding="5" HorizontalOptions="End">
                             <Label Text="Дедлайн: " />

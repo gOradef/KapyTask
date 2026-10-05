@@ -151,9 +151,9 @@ public partial class MainPage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private void ButtonCreateTask_Clicked(object? sender, EventArgs e)
+    private async void ButtonCreateTask_Clicked(object? sender, EventArgs e)
     {
-        Navigation.PushModalAsync(new TaskEditModal());
+        await Navigation.PushModalAsync(new TaskEditModal()).ConfigureAwait(false);
     }
 
     private async void ListViewTasks_OnItemSelected(object? sender, SelectionChangedEventArgs e)

@@ -38,7 +38,11 @@ public partial class KapyTaskDatabase
             var db = await GetDb();
             
             if (task.Id == 0)
-                await db.InsertAsync(task);
+            {
+                KTask taskWithCreatedAt = task;
+                taskWithCreatedAt.CreatedAt = DateTime.Now;
+                await db.InsertAsync(taskWithCreatedAt);
+            }
             else 
                 await db.UpdateAsync(task);
         }

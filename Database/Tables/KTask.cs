@@ -12,31 +12,31 @@ public class KTask
     [PrimaryKey, AutoIncrement]
     public int Id { get; set; }
 
-    // Store only the Discipline ID
     [Indexed]
-    public int? DisciplineId { get; set; }
-    
+    public int? DisciplineId { get; set; } // Store only the Discipline ID
+
     [NotNull]
     public string Name { get; set; } = string.Empty;
     
     public string? Description { get; set; }
     
     /// <summary>
-    /// Pretty much unused
+    ///? Pretty much unused
     /// </summary>
     public DateTime? UserPlannedTimeTodo { get; set; } // sets user as optionable
     public DateTime? Deadline { get; set; } // gets from Schedule
+    public DateTime? CreatedAt { get; set; }
     
-    // Navigation property (not stored)
+    // Property for UI
     [Ignore]
     public KDiscipline? Discipline { get; set; }
 
+    
     [Ignore]
-    // Requires to Deadline property to be set
     public DaysLeftRecord DaysLeft =>
         Deadline != null ?
             CreateDaysLeftRecord((DateTime)Deadline!) 
-            : new("Не установлено", Colors.Gray);
+            : new("Не установлено", Colors.Gray); // Requires to Deadline property to be set
 
     [Ignore] 
     public string? DayOfWeekShortName => Deadline?.ToString("ddd");

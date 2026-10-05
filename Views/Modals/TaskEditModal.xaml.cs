@@ -22,10 +22,11 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         get => _kTask;
         set
         {
+            if (ReferenceEquals(_kTask, value)) return;
             _kTask = value;
+            CreatedAt = value.CreatedAt.ToString();
             OnPropertyChanged();
-            
-            // Когда KTask меняется, обновляем SelectedDiscipline
+
             if (value != null && Disciplines != null)
             {
                 SelectedDiscipline = Disciplines.FirstOrDefault(d => d.Id == value.DisciplineId);
@@ -33,12 +34,26 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         }
     }
 
+    private string? _createdAt;
+    public string? CreatedAt { get
+        {
+            return DateTime.TryParse(_createdAt, out var dt)
+    ? dt.ToString("dMMM")
+    : "?";
+        }
+        set
+        {
+            _createdAt = value;
+            OnPropertyChanged();
+        } }
+
     private KDiscipline _selectedDiscipline;
     public KDiscipline SelectedDiscipline
     {
         get => _selectedDiscipline;
         set
         {
+            if (ReferenceEquals(_selectedDiscipline, value)) return;
             _selectedDiscipline = value;
             OnPropertyChanged();
             
@@ -59,6 +74,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         get => _disciplines;
         set
         {
+            if (ReferenceEquals(_disciplines, value)) return;
             _disciplines = value;
             OnPropertyChanged();
             
@@ -103,7 +119,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         {
             if (_displayedDeadline == "" || _displayedDeadline == null)
                 return "Не установлено";
-            return _displayedDeadline;
+            return DateTime.TryParse(_displayedDeadline, out var dt) ? dt.ToString("dMMM, ddd") : "Err of parsing";
         }
         set
         {
@@ -118,6 +134,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         get => _selectedCustomDeadline;
         set
         {
+            if (ReferenceEquals(_selectedCustomDeadline, value)) return;
             _selectedCustomDeadline = value;
             
             DisplayedDeadline = value.ToString();
@@ -132,6 +149,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         get => _selectedSuggestedDeadline;
         set
         {
+            if (ReferenceEquals(_selectedSuggestedDeadline, value)) return;
             _selectedSuggestedDeadline = value;
             
             DisplayedDeadline = value.ToString();
@@ -163,30 +181,63 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         IsNewTask = givenKTask == null; // DONT MOVE. LOAD IsNewTask before binding,
                                         // so UI(archive task button) will be validly shown.
         BindingContext = this;
-        Task.Run(() =>
-        {
-            KTask = givenKTask ?? new KTask();
-        });
+        KTask = givenKTask ?? new KTask();
     }
 
     protected async override void OnAppearing()
     {
         base.OnAppearing();
 
-        await Task.Run(async () => await LoadDisciplines());
-        await Task.Run(async () => await LoadSchedule());
-    }
-
-    private async Task LoadSchedule()
-    {
-        _globalSchedule = await db.Schedule.GetSchedule();
-        MainThread.BeginInvokeOnMainThread(() =>
+        try
         {
+            // 1. Тяжёлое — в фоне, без единого касания UI
+            var disciplinesTask = Task.Run(() => db.Disciplines.GetDisciplines());
+            var scheduleTask = Task.Run(() => db.Schedule.GetSchedule());
+            await Task.WhenAll(disciplinesTask, scheduleTask);
+
+            var disciplines = (await disciplinesTask).OrderBy(d => d.Name).ToList();
+            var schedule = await scheduleTask;
+
+            // 2. Один выход в UI-поток — присваиваем всё сразу
+            Disciplines = disciplines;
+            _globalSchedule = schedule;
             SetCurrentScheduleForDiscipline();
-            if (SelectedDiscipline != null)
+            CreatedAt = KTask.CreatedAt.ToString();
+            if (SelectedDiscipline is not null)
                 SuggestDeadlineDates();
-        });
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine(ex);
+        }
     }
+    //private async Task LoadDisciplines()
+    //{
+    //    var disciplines = (await db.Disciplines.GetDisciplines())
+    //        .OrderBy(a => a.Name)
+    //        .ToList();
+
+    //    //MainThread.BeginInvokeOnMainThread(() =>
+    //    //{
+    //    //    Disciplines = disciplines;
+    //    //});
+    //    Disciplines = disciplines;
+    //}
+    //private async Task LoadSchedule()
+    //{
+    //    _globalSchedule = await db.Schedule.GetSchedule();
+    //    //MainThread.BeginInvokeOnMainThread(() =>
+    //    //{
+    //    //    SetCurrentScheduleForDiscipline();
+    //    //    CreatedAt = KTask.CreatedAt.ToString();
+    //    //    if (SelectedDiscipline != null)
+    //    //        SuggestDeadlineDates();
+    //    //});
+    //    SetCurrentScheduleForDiscipline();
+    //    CreatedAt = KTask.CreatedAt.ToString();
+    //    if (SelectedDiscipline != null)
+    //        SuggestDeadlineDates();
+    //}
 
     private void SetCurrentScheduleForDiscipline()
     {
@@ -241,7 +292,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         SuggestedDeadlines = suggestions
             .OrderBy(d => d)
             .Distinct()
-            .Take(5) // Suggest only 5 elements
+            .Take(5)
             .ToList();
 
         if (KTask.Deadline == null && SuggestedDeadlines.Any())
@@ -257,32 +308,25 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
     /// </summary>
     private bool GetWeekParity(DateTime date)
     {
-        // Упрощенный алгоритм: первая неделя сентября - нечетная
-        var startOfYear = new DateTime(date.Year, 9, 1);
-        int daysDiff = (date - startOfYear).Days;
-        
-        // Если дата раньше сентября, берем предыдущий год
-        if (daysDiff < 0)
-        {
-            startOfYear = new DateTime(date.Year - 1, 9, 1);
-            daysDiff = (date - startOfYear).Days;
-        }
-        
-        int weekNumber = daysDiff / 7;
-        return weekNumber % 2 != 1;
+        // Опорный понедельник, с которого начинается отсчёт чётности недель.
+        // 2026-09-07 — понедельник. Неделя 07.09–13.09 — нечётная (IsEvenWeek = false).
+        var referenceMonday = new DateTime(2026, 9, 7);
+
+        // Приводим дату к понедельнику её недели
+        int diff = (7 + (date.DayOfWeek - DayOfWeek.Monday)) % 7;
+        var mondayOfDate = date.Date.AddDays(-diff);
+
+        int weeks = (int)((mondayOfDate - referenceMonday).TotalDays / 7);
+
+        // weeks = 0 → нечётная (false), weeks = 1 → чётная (true), ...
+        return weeks % 2 != 0;
     }
 
-    private async Task LoadDisciplines()
-    {
-        var disciplines = (await db.Disciplines.GetDisciplines())
-            .OrderBy(a => a.Name)
-            .ToList();
-        
-        MainThread.BeginInvokeOnMainThread(() =>
-        {
-            Disciplines = disciplines;
-        });
-    }
+ 
+
+
+
+    /// REGION: BUTTONS 
 
     /// <summary>
     /// Dumps current task to database

@@ -26,8 +26,8 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
 
     // Create new class
     public KDiscipline SelectedDiscipline { get; set; }
-    public KDayOfWeek SelectedDayOfWeek_NewClass { get; set; }
-    public bool SelectedIsEvenWeek { get; set; }
+    //public KDayOfWeek SelectedDayOfWeek_NewClass { get; set; }
+    //public bool SelectedIsEvenWeek { get; set; }
     public TimeSpan SelectedTimeOfClass { get; set; } = new TimeSpan(hours:8, minutes:0, seconds:0);
     
     // Schedule filter
@@ -47,7 +47,7 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
         Task.WaitAll(Task.Run(LoadSchedule), Task.Run(LoadDisciplines));
 
         var dayOfWeeks = Enum.GetValues<KDayOfWeek>();
-        DayOfWeekPicker.ItemsSource = dayOfWeeks;
+        //DayOfWeekPicker.ItemsSource = dayOfWeeks;
         
         // Add buttons to show schedule per dayOfWeek
         foreach (var el in dayOfWeeks)
@@ -119,7 +119,7 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
     
     
     
-    private async void DayOfWeekSchedule_OnChanged(object? sender, EventArgs e)
+    private async void DayOfWeekSchedule_OnChanged(object? sender, EventArgs eSele)
     {
         var rb = sender as RadioButton;
         SelectedDayOfWeek_Filter = (KDayOfWeek)rb.Value;
@@ -138,8 +138,8 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
         var scheduleItem = new KSchedule
         {
             DisciplineId = SelectedDiscipline.Id,
-            DayOfWeek = SelectedDayOfWeek_NewClass,
-            IsEvenWeek = SelectedIsEvenWeek,
+            DayOfWeek = SelectedDayOfWeek_Filter,
+            IsEvenWeek = IsEvenSwitch,
             TimeOfClass = TimeOnly.FromTimeSpan(SelectedTimeOfClass)
         };
         if (actualSchedule.Any(s =>
@@ -147,7 +147,7 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
                    s.DayOfWeek == scheduleItem.DayOfWeek &&
                    s.TimeOfClassTicks == scheduleItem.TimeOfClassTicks &&
                    s.DisciplineId == scheduleItem.DisciplineId))
-            await DisplayAlert("Невозможно", "Данное занятие уже существует.", "Ок");
+            await DisplayAlertAsync("Невозможно", "Данное занятие уже существует.", "Ок");
         else
         {
             await db.Schedule.InsertSchedule(scheduleItem);
