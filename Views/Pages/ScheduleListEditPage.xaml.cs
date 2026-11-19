@@ -37,7 +37,7 @@ public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
     public ScheduleListEditPage()
     {
         InitializeComponent();
-        db = new();
+        db = KapyTaskDatabase.Instance;
         BindingContext = this;
     }
 

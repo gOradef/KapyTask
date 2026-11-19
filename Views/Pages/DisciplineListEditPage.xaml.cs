@@ -26,7 +26,7 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
     public DisciplineListEditPage()
     {
         InitializeComponent();
-        db = new();
+        db = KapyTaskDatabase.Instance;
         BindingContext = this;
         
     }
@@ -59,7 +59,7 @@ public partial class DisciplineListEditPage : ContentPage, INotifyPropertyChange
         if (Disciplines.Any(d => d.Name.Equals(NewDisciplineName, StringComparison.OrdinalIgnoreCase)))
             return;
         
-        await db.InsertDiscipline(new KDiscipline { Name = NewDisciplineName });
+        await db.Disciplines.InsertDiscipline(new KDiscipline { Name = NewDisciplineName });
         
         // Clear entry and hide it
         EntryNameNewDiscipline.IsVisible = false;

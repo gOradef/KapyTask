@@ -13,7 +13,7 @@ public partial class SearchPage : ContentPage
     public SearchPage()
     {
         InitializeComponent();
-        db = new KapyTaskDatabase(); // Initialize database
+        db = KapyTaskDatabase.Instance;
         BindingContext = this;
     }
 

@@ -49,7 +49,7 @@ public partial class DisciplineEditModal : ContentPage, INotifyPropertyChanged
     public DisciplineEditModal(KDiscipline givenDiscipline)
     {
         InitializeComponent();
-        _db = new KapyTaskDatabase();
+        _db = KapyTaskDatabase.Instance;
         Discipline = givenDiscipline;
         
         SetDisciplineColors();
