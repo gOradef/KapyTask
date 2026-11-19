@@ -43,7 +43,7 @@
                                                TextColor="BlanchedAlmond"
                                                FontSize="10"
                                                IsVisible="{Binding IsHasNotification}"/>
-                                        <Label IsVisible="{Binding IsHasDescription}" Text="..." />
+                                        <Label IsVisible="{Binding HasDescription}" Text="..." />
                                     </VerticalStackLayout>
 
                                     <VerticalStackLayout Grid.Column="1">

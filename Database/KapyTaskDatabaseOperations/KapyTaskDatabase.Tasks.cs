@@ -10,25 +10,52 @@ public partial class KapyTaskDatabase
     
     public class TasksOperations(KapyTaskDatabase db) : BaseOperations(db)
     {
+        public async Task<KTask?> GetTaskById(int id)
+        {
+            var db = await GetDb();
+            var task = await db.Table<KTask>().Where(t => t.Id == id).FirstOrDefaultAsync();
+            if (task != null)
+            {
+                task.Attachments = await db.Table<KAttachmentItem>()
+                    .Where(a => a.TaskId == id)
+                    .ToListAsync();
+            }
+            return task;
+        }
+
+        
         public async Task<List<KTask>> GetTasks()
         {
             var db = await GetDb();
             return await db.Table<KTask>().ToListAsync();
         }
 
-        public async Task<List<KTask>> GetTasksWithDisciplineProperty()
+        public async Task<List<KTask>> GetTasksWithDisciplineAndAttachments()
         {
             var db = await GetDb();
             var tasks = await db.Table<KTask>().ToListAsync();
             var disciplines = await db.Table<KDiscipline>().ToListAsync();
-            return tasks.Join(disciplines, task => task.DisciplineId, discipline => discipline.Id,
-                (task, discipline) =>
-                {
-                    task.Discipline = discipline;
-                    return task;
-                }).ToList();
+            var attachments = await db.Table<KAttachmentItem>().ToListAsync();
+            
+            return tasks
+                .Join(disciplines, 
+                    task => task.DisciplineId, 
+                    discipline => discipline.Id,
+                    (task, discipline) =>
+                    {
+                        task.Discipline = discipline;
+                        return task;
+                    })
+                .GroupJoin(attachments, 
+                    task => task.Id, 
+                    attachment => attachment.TaskId,
+                    (task, taskAttachments) =>
+                    {
+                        task.Attachments = taskAttachments.ToList(); 
+                        return task;
+                    })
+                .ToList();
         }
-        
         /// <summary>
         /// Create new task if id is 0, and updates table if not
         /// </summary>

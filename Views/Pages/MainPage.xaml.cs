@@ -106,7 +106,7 @@ public partial class MainPage : ContentPage, INotifyPropertyChanged
             IsUpdating = true;
             
             // Optimize: Get tasks with discipline property efficiently
-            var tasks = await db.Tasks.GetTasksWithDisciplineProperty();
+            var tasks = await db.Tasks.GetTasksWithDisciplineAndAttachments();
             
             // Check if cancelled
             if (_updateCts.Token.IsCancellationRequested)
@@ -160,7 +160,7 @@ public partial class MainPage : ContentPage, INotifyPropertyChanged
     {
         var selectedTask = e.CurrentSelection.FirstOrDefault() as KTask;
         if (selectedTask is not null)
-            await Navigation.PushModalAsync(new TaskEditModal(selectedTask));
+            await Navigation.PushModalAsync(new TaskEditModal(selectedTask.Id));
     }
 
     private async void ButtonArchiveItem_OnClicked(object? sender, EventArgs e)

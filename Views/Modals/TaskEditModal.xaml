@@ -5,6 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:material="clr-namespace:HorusStudio.Maui.MaterialDesignControls;assembly=HorusStudio.Maui.MaterialDesignControls"
     xmlns:xviews="clr-namespace:KapyTask.Views.Modals"
+    xmlns:xtables="clr-namespace:KapyTask.Database.Tables"
     Title="Задача"
     x:DataType="xviews:TaskEditModal">
 
@@ -28,10 +29,34 @@
                         <material:MaterialTextField Placeholder="Введите название задачи" Text="{Binding KTask.Name}" />
                         <material:MaterialMultilineTextField
                             AutoSize="TextChanges"
-                            HeightRequest="Infinity"
                             Placeholder="Описание задачи (опционально)"
                             Text="{Binding KTask.Description}" />
-
+                        <VerticalStackLayout
+                            x:Name="AttachmentsView"
+                            BindableLayout.ItemsSource="{Binding DisplayedAttachments}"
+                            Spacing="6">
+                            <BindableLayout.ItemTemplate>
+                                <DataTemplate x:DataType="xtables:KAttachmentItem">
+                                    <Border Margin="3" StrokeShape="RoundRectangle 12" >
+                                        <Grid Padding="12,5" ColumnDefinitions="*, Auto" ColumnSpacing="8">
+                                            <Label
+                                                Grid.Column="0"
+                                                LineBreakMode="TailTruncation"
+                                                Text="{Binding Name}"
+                                                VerticalTextAlignment="Center" />
+                                            <HorizontalStackLayout Grid.Column="1" Spacing="6">
+                                                <material:MaterialButton Clicked="MaterialButtonOpenAttachment_OnClicked" Text="Открыть" />
+                                                <material:MaterialButton Clicked="MaterialButtonDeleteAttachment_OnClicked" Text="Удалить" />
+                                            </HorizontalStackLayout>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </BindableLayout.ItemTemplate>
+                        </VerticalStackLayout>
+                        <HorizontalStackLayout>
+                            <material:MaterialIconButton Clicked="MaterialIconButtonNewLink_OnClicked" ImageSource="add_link.png"/>
+                            <material:MaterialIconButton Clicked="MaterialIconButtonNewFile_OnClicked" ImageSource="new_file.png"/>
+                        </HorizontalStackLayout>
                         <!--  Select date  -->
                         <VerticalStackLayout Padding="10">
                             <Grid ColumnDefinitions="*, auto">
@@ -50,7 +75,7 @@
                                 <Label
                                     Grid.Column="0"
                                     HorizontalTextAlignment="Start"
-                                    Text="Привязять дедлайн к занятию..."
+                                    Text="Привязать дедлайн к занятию..."
                                     VerticalTextAlignment="Center" />
                                 <material:MaterialPicker
                                     Grid.Column="1"
@@ -93,10 +118,10 @@
                     VerticalOptions="End" />
             </HorizontalStackLayout>
             <material:MaterialButton
+                IsVisible="{Binding IsOldTask}"
                 BackgroundColor="DarkSeaGreen"
                 Clicked="MaterialButtonArchiveTask_OnClicked"
                 HorizontalOptions="End"
-                IsVisible="{Binding IsOldTask}"
                 Text="Выполнить задачу"
                 WidthRequest="NaN" />
         </VerticalStackLayout>

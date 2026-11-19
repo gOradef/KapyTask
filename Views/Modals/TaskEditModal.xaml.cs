@@ -1,10 +1,10 @@
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Diagnostics;
-using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui.Alerts;
+using CommunityToolkit.Maui.Core.Extensions;
 using KapyTask.Database;
 using KapyTask.Database.Tables;
-using DatePicker = Microsoft.Maui.Controls.DatePicker;
 
 namespace KapyTask.Views.Modals;
 
@@ -13,50 +13,64 @@ namespace KapyTask.Views.Modals;
 /// </summary>
 public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
 {
-    private static KapyTaskDatabase? db;
+    
+    private sealed class StepTimer
+    {
+        private readonly Stopwatch _sw = Stopwatch.StartNew();
+        private long _lastMs = 0;
 
-    private KTask _kTask = new();
+        public void Mark(string stepName)
+        {
+            var now = _sw.ElapsedMilliseconds;
+            var delta = now - _lastMs;
+            Debug.WriteLine($"[PROFILE][TaskEditModal] {stepName,-35} | +{delta,4} ms | Total: {now,4} ms");
+            _lastMs = now;
+        }
+    }
+
+    private StepTimer? _loadTimer;
+    private static KapyTaskDatabase db;
+
+    private List<KSchedule> _globalSchedule { get; set; }
 
     public KTask KTask
     {
-        get => _kTask;
+        get;
         set
         {
-            if (ReferenceEquals(_kTask, value)) return;
-            _kTask = value;
+            if (ReferenceEquals(field, value)) return;
+            field = value;
             CreatedAt = value.CreatedAt.ToString();
             OnPropertyChanged();
 
-            if (value != null && Disciplines != null)
+            DisplayedDeadline = value.Deadline?.ToString();
+            DisplayedAttachments =
+                new ObservableCollection<KAttachmentItem>(value.Attachments ?? new List<KAttachmentItem>());
+
+            if (Disciplines != null)
             {
                 SelectedDiscipline = Disciplines.FirstOrDefault(d => d.Id == value.DisciplineId);
             }
         }
-    }
+    } = new();
 
-    private string? _createdAt;
-    public string? CreatedAt { get
-        {
-            return DateTime.TryParse(_createdAt, out var dt)
-    ? dt.ToString("dMMM")
-    : "?";
-        }
+    public string? CreatedAt { 
+        get => DateTime.TryParse(field, out var dt) ? dt.ToString("dMMM") : "?";
         set
         {
-            _createdAt = value;
+            field = value;
             OnPropertyChanged();
         } }
 
-    private KDiscipline _selectedDiscipline;
     public KDiscipline SelectedDiscipline
     {
-        get => _selectedDiscipline;
+        get;
         set
         {
-            if (ReferenceEquals(_selectedDiscipline, value)) return;
-            _selectedDiscipline = value;
+            if (ReferenceEquals(field, value)) return;
+            field = value;
             OnPropertyChanged();
-            
+
             // Когда выбирается дисциплина, обновляем KTask
             if (value != null)
             {
@@ -68,16 +82,26 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private List<KDiscipline> _disciplines;
-    public List<KDiscipline> Disciplines
+    public ObservableCollection<KAttachmentItem> DisplayedAttachments
     {
-        get => _disciplines;
+        get;
         set
         {
-            if (ReferenceEquals(_disciplines, value)) return;
-            _disciplines = value;
+            if (ReferenceEquals(field, value)) return;
+            field = value;
             OnPropertyChanged();
-            
+        }
+    }
+
+    public List<KDiscipline> Disciplines
+    {
+        get;
+        set
+        {
+            if (ReferenceEquals(field, value)) return;
+            field = value;
+            OnPropertyChanged();
+
             // После загрузки дисциплин устанавливаем выбранную
             if (value != null)
             {
@@ -86,85 +110,78 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         }
     }
 
-    private List<KSchedule> _globalSchedule { get; set; }
 
-    private List<KSchedule> _scheduleForCurrentDiscipline;
     public List<KSchedule> ScheduleForCurrentDiscipline
     {
-        get => _scheduleForCurrentDiscipline;
+        get;
         private set
         {
-            _scheduleForCurrentDiscipline = value;
+            field = value;
             OnPropertyChanged();
         }
     }
 
     // Свойства для предложения дат
-    private List<DateTime> _suggestedDeadlines;
     public List<DateTime> SuggestedDeadlines
     {
-        get => _suggestedDeadlines;
+        get;
         private set
         {
-            _suggestedDeadlines = value;
+            field = value;
             OnPropertyChanged();
         }
     }
 
-    private string? _displayedDeadline;
 
     public string? DisplayedDeadline
     {
         get 
         {
-            if (_displayedDeadline == "" || _displayedDeadline == null)
+            if (field == "" || field == null)
                 return "Не установлено";
-            return DateTime.TryParse(_displayedDeadline, out var dt) ? dt.ToString("dMMM, ddd") : "Err of parsing";
+            return DateTime.TryParse(field, out var dt) ? dt.ToString("dMMM, ddd") : "Err of parsing";
         }
         set
         {
-            _displayedDeadline = value;
+            field = value;
             OnPropertyChanged();
         }
     }
-    
-    private DateTime? _selectedCustomDeadline = null;
+
     public DateTime? SelectedCustomDeadline
     {
-        get => _selectedCustomDeadline;
+        get;
         set
         {
-            if (ReferenceEquals(_selectedCustomDeadline, value)) return;
-            _selectedCustomDeadline = value;
-            
+            if (ReferenceEquals(field, value)) return;
+            field = value;
+
             DisplayedDeadline = value.ToString();
             KTask.Deadline = value;
             OnPropertyChanged();
         }
-    }
-    
-    private DateTime? _selectedSuggestedDeadline;
+    } = null;
+
     public DateTime? SelectedSuggestedDeadline
     {
-        get => _selectedSuggestedDeadline;
+        get;
         set
         {
-            if (ReferenceEquals(_selectedSuggestedDeadline, value)) return;
-            _selectedSuggestedDeadline = value;
-            
+            if (ReferenceEquals(field, value)) return;
+            field = value;
+
             DisplayedDeadline = value.ToString();
             KTask.Deadline = value;
             OnPropertyChanged();
         }
     }
 
-    private bool _isNewTask;
     public bool IsNewTask
     {
-        get => _isNewTask;
+        get;
         set
         {
-            _isNewTask = value;
+            field = value;
             OnPropertyChanged();
         }
     }
@@ -174,70 +191,95 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
     /// Returns 'new task' or 'apply changes' text
     public string ButtonConfirmText => IsNewTask ? "Создать задачу" : "Применить изменения";
 
-    public TaskEditModal(KTask? givenKTask = null)
+    public TaskEditModal(int? givenKTaskId = null)
     {
+        _loadTimer = new StepTimer();
+    
         InitializeComponent();
-        db = new();
-        IsNewTask = givenKTask == null; // DONT MOVE. LOAD IsNewTask before binding,
-                                        // so UI(archive task button) will be validly shown.
+        _loadTimer.Mark("1. InitializeComponent (XAML parse)");
+
+        db = KapyTaskDatabase.Instance;
+        _loadTimer.Mark("2. KapyTaskDatabase init");
+
+        IsNewTask = givenKTaskId == null;
         BindingContext = this;
-        KTask = givenKTask ?? new KTask();
+        if (givenKTaskId != null)
+        {
+            KTask = new KTask { Id = (int)givenKTaskId! };
+        }
+    
+        DisplayedAttachments = (KTask.Attachments ?? new List<KAttachmentItem>()).ToObservableCollection();
+        _loadTimer.Mark("3. Constructor bindings ready");
+
+        // Measure when MAUI finishes laying out the page on screen
+        this.Loaded += OnPageLoaded;
+    }
+    private void OnPageLoaded(object? sender, EventArgs e)
+    {
+        this.Loaded -= OnPageLoaded;
+        _loadTimer?.Mark("8. Page Loaded (First UI frame rendered)");
     }
 
-    protected async override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
+        _loadTimer?.Mark("4. OnAppearing started");
 
         try
         {
-            // 1. Тяжёлое — в фоне, без единого касания UI
-            var disciplinesTask = Task.Run(() => db.Disciplines.GetDisciplines());
-            var scheduleTask = Task.Run(() => db.Schedule.GetSchedule());
-            await Task.WhenAll(disciplinesTask, scheduleTask);
+            // Measure each DB call individually while still running them in parallel
+            var getTaskTask = IsNewTask 
+                ? Task.FromResult<KTask?>(null) 
+                : MeasureAsync<KTask?>("DB: GetTaskById",  () => db.Tasks.GetTaskById(KTask.Id));
+    
+            var disciplinesTask = MeasureAsync("DB: GetDisciplines", () => db.Disciplines.GetDisciplines());
+            var scheduleTask = MeasureAsync("DB: GetSchedule", () => db.Schedule.GetSchedule());
 
-            var disciplines = (await disciplinesTask).OrderBy(d => d.Name).ToList();
-            var schedule = await scheduleTask;
+            await Task.WhenAll(getTaskTask, disciplinesTask, scheduleTask);
 
-            // 2. Один выход в UI-поток — присваиваем всё сразу
-            Disciplines = disciplines;
-            _globalSchedule = schedule;
+            await Task.WhenAll(getTaskTask, disciplinesTask, scheduleTask);
+
+            _loadTimer?.Mark("5. All DB queries finished");
+
+            _globalSchedule = await scheduleTask;
+            Disciplines = (await disciplinesTask).OrderBy(d => d.Name).ToList();
+
+            _loadTimer?.Mark("6. Disciplines assigned (triggers UI Picker)");
+
+            if (await getTaskTask is { } loadedTask)
+            {
+                KTask = loadedTask;
+                _loadTimer?.Mark("6b. Loaded KTask assigned");
+            }
+
             SetCurrentScheduleForDiscipline();
             CreatedAt = KTask.CreatedAt.ToString();
+        
             if (SelectedDiscipline is not null)
+            {
                 SuggestDeadlineDates();
+                _loadTimer?.Mark("7. SuggestDeadlineDates (60-day loop)");
+            }
         }
         catch (Exception ex)
         {
             Debug.WriteLine(ex);
         }
     }
-    //private async Task LoadDisciplines()
-    //{
-    //    var disciplines = (await db.Disciplines.GetDisciplines())
-    //        .OrderBy(a => a.Name)
-    //        .ToList();
+    private static async Task<T> MeasureAsync<T>(string label, Func<Task<T>> work)
+    {
+        var sw = Stopwatch.StartNew();
+        var result = await Task.Run(async () =>
+        {
+            var r = await work();
+            sw.Stop(); // Measures actual DB/Cache time, not UI thread wait time
+            return r;
+        });
+        Debug.WriteLine($"[PROFILE][TaskEditModal]   -> {label,-30} took {sw.ElapsedMilliseconds,4} ms");
+        return result;
+    }
 
-    //    //MainThread.BeginInvokeOnMainThread(() =>
-    //    //{
-    //    //    Disciplines = disciplines;
-    //    //});
-    //    Disciplines = disciplines;
-    //}
-    //private async Task LoadSchedule()
-    //{
-    //    _globalSchedule = await db.Schedule.GetSchedule();
-    //    //MainThread.BeginInvokeOnMainThread(() =>
-    //    //{
-    //    //    SetCurrentScheduleForDiscipline();
-    //    //    CreatedAt = KTask.CreatedAt.ToString();
-    //    //    if (SelectedDiscipline != null)
-    //    //        SuggestDeadlineDates();
-    //    //});
-    //    SetCurrentScheduleForDiscipline();
-    //    CreatedAt = KTask.CreatedAt.ToString();
-    //    if (SelectedDiscipline != null)
-    //        SuggestDeadlineDates();
-    //}
+
 
     private void SetCurrentScheduleForDiscipline()
     {
@@ -322,10 +364,6 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         return weeks % 2 != 0;
     }
 
- 
-
-
-
     /// REGION: BUTTONS 
 
     /// <summary>
@@ -343,22 +381,26 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         {
             await db.Tasks.InsertTask(KTask);
             Debug.WriteLine($"Inserted: {KTask}");
-            await Toast.Make($"Задача '{KTask.Name}' добавлена.").Show();
-            await Navigation.PopModalAsync();
-            return;
+            await Toast.Make($"Задача '{KTask.Name}' добавлена.").Show();    
         }
-        
-        if (await DisplayAlertAsync("Подтверждение", "Сохранить задачу?", "Да", "Нет"))
+        else if (await DisplayAlertAsync("Подтверждение", "Сохранить задачу?", "Да", "Нет"))
         {
             await db.Tasks.InsertTask(KTask);
             Debug.WriteLine($"Inserted: {KTask}");
             await Toast.Make($"Задача '{KTask.Name}' сохранена.").Show();
-            await Navigation.PopModalAsync();
         }
+        foreach (var attachment in DisplayedAttachments)
+        {
+            attachment.TaskId = KTask.Id;
+        }
+        KTask.Attachments = DisplayedAttachments.ToList();
+        await db.Attachments.SetAttachmentsForTask(DisplayedAttachments, KTask);
+        await Navigation.PopModalAsync();
+        return;
     }
     
     /// <summary>
-    /// Should not be able to execute if IsNewTask
+    /// doesnt reachable from ui if IsNewTask
     /// </summary>
     private async void MaterialButtonArchiveTask_OnClicked(object? sender, EventArgs e)
     {
@@ -385,5 +427,123 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
     {
         SelectedCustomDeadline = null;
         SelectedSuggestedDeadline = null;
+    }
+
+    private async void MaterialIconButtonNewLink_OnClicked(object? sender, EventArgs e)
+    {
+        string url = await DisplayPromptAsync("Новая ссылка", "Введите URL:", "OK", "Отмена", "https://...");
+
+        if (string.IsNullOrWhiteSpace(url))
+            return;
+
+        url = url.Trim();
+        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            url = "https://" + url;
+        }
+
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) ||
+            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            await Toast.Make("Неверный URL").Show();
+            return;
+        }
+
+        var newAttachment = new KAttachmentItem
+        {
+            TaskId = KTask.Id,
+            AttachmentType = AttachmentType.WebLink,
+            Path = uri.ToString(),
+            Name = uri.Host
+        };
+
+        DisplayedAttachments.Add(newAttachment);
+    }
+
+    private async void MaterialIconButtonNewFile_OnClicked(object? sender, EventArgs e)
+    {
+        try
+        {
+            var result = await FilePicker.Default.PickAsync(new PickOptions
+            {
+                PickerTitle = "Выберите файл"
+            });
+
+            if (result is null)
+                return;
+
+            var attachmentsDir = Path.Combine(FileSystem.AppDataDirectory, "Attachments");
+            Directory.CreateDirectory(attachmentsDir);
+
+            var safeFileName = $"{Guid.NewGuid()}_{result.FileName}";
+            var localFilePath = Path.Combine(attachmentsDir, safeFileName);
+
+            await using (var sourceStream = await result.OpenReadAsync())
+            await using (var destinationStream = File.Create(localFilePath))
+            {
+                await sourceStream.CopyToAsync(destinationStream);
+            }
+
+            var newAttachment = new KAttachmentItem
+            {
+                TaskId = KTask.Id,
+                Name = result.FileName,
+                Path = localFilePath,
+                AttachmentType = AttachmentType.File
+            };
+            
+            
+            DisplayedAttachments.Add(newAttachment);
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error picking attachment: {ex}");
+            await Toast.Make("Не удалось прикрепить файл").Show();
+        }
+    }
+    
+    private async void MaterialButtonOpenAttachment_OnClicked(object? sender, EventArgs e)
+    {
+        if (sender is not VisualElement ve) return;
+        if (ve.BindingContext is not KAttachmentItem attachment) return;
+
+        if (attachment is null || string.IsNullOrWhiteSpace(attachment.Path)) return;
+
+        attachment.Open();
+    }
+
+    /// TODO: 1. Check files for leaks
+    
+    /// <summary>
+    /// 
+    /// </summary>
+    /// <param name="sender"></param>
+    /// <param name="e"></param>
+    private async void MaterialButtonDeleteAttachment_OnClicked(object? sender, EventArgs e)
+    {
+        if (sender is not VisualElement ve) return;
+        if (ve.BindingContext is not KAttachmentItem attachment) return;
+        
+        if (attachment is null || KTask.Attachments is null)
+            return;
+
+            
+        DisplayedAttachments.Remove(attachment);
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(attachment.Path) &&
+                attachment.Path.StartsWith(FileSystem.AppDataDirectory, StringComparison.OrdinalIgnoreCase) &&
+                File.Exists(attachment.Path))
+            {
+                Debug.Print($"Deleting file {attachment.Name}");
+                File.Delete(attachment.Path);
+            }
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine($"Error deleting attachment file: {ex}");
+        }
     }
 }

@@ -9,7 +9,7 @@ namespace KapyTask.Database.Tables;
 public class KTask
 {
     
-    [PrimaryKey, AutoIncrement]
+    [PrimaryKey, AutoIncrement, Indexed]
     public int Id { get; set; }
 
     [Indexed]
@@ -19,6 +19,9 @@ public class KTask
     public string Name { get; set; } = string.Empty;
     
     public string? Description { get; set; }
+
+    [Ignore]
+    public List<KAttachmentItem> Attachments { get; set; } = new();
     
     /// <summary>
     ///? Pretty much unused
@@ -55,7 +58,9 @@ public class KTask
     }
 
     [Ignore] 
-    public bool IsHasDescription => Description is not null && Description != "";
+    public bool HasDescription => Description is not null && Description != "";
+
+    [Ignore] public bool HasAttachments => Attachments.Count == 0;
     
     
     public int? NotificationId { get; set; }
