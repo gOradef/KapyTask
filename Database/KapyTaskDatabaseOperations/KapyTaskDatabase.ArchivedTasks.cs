@@ -63,9 +63,41 @@ public partial class KapyTaskDatabase
         public async Task<int> ClearWholeArchive()
         {
             var db = await GetDb();
-            var deleted = await db.DeleteAllAsync<ArchivedKTask>();
-            return deleted;
+            var archivedTasks = await db.Table<ArchivedKTask>().ToListAsync();
+
+            if (archivedTasks.Count > 0)
+            {
+                var archivedTaskIds = archivedTasks.Select(a => a.Id).ToList();
+
+                var attachmentsToDelete = await db.Table<KAttachmentItem>()
+                    .Where(t => archivedTaskIds.Contains(t.TaskId))
+                    .ToListAsync();
+
+                foreach (var attachment in attachmentsToDelete)
+                {
+                    // Clean up local files from disk if it's a file attachment
+                    if (attachment.AttachmentType == AttachmentType.File &&
+                        !string.IsNullOrWhiteSpace(attachment.Path) &&
+                        attachment.Path.StartsWith(FileSystem.AppDataDirectory, StringComparison.OrdinalIgnoreCase) &&
+                        File.Exists(attachment.Path))
+                    {
+                        try
+                        {
+                            File.Delete(attachment.Path);
+                        }
+                        catch (Exception ex)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"Failed to delete file {attachment.Path}: {ex.Message}");
+                        }
+                    }
+
+                    await db.DeleteAsync(attachment);
+                }
+            }
+
+            return await db.DeleteAllAsync<ArchivedKTask>();
         }
+
     }
 
     private ArchivedTasksOperations _archivedTasks;
