@@ -3,7 +3,9 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 18
 VisualStudioVersion = 18.10.12217.157 stable
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask", "KapyTask.csproj", "{6ECC4627-9C1B-4150-8911-3E1A0D8BA0A1}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask.WebClient", "KapyTask.WebClient\KapyTask.WebClient.csproj", "{E07F9503-D7AD-44AF-AB6D-304F098FD858}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask.Mobile", "KapyTask.Mobile\KapyTask.Mobile.csproj", "{48748204-A472-4519-8598-A00D71355390}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -20,6 +22,14 @@ Global
 		{2462EF05-3B55-443F-AF76-54872BEC5F48}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2462EF05-3B55-443F-AF76-54872BEC5F48}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2462EF05-3B55-443F-AF76-54872BEC5F48}.Release|Any CPU.Build.0 = Release|Any CPU
+		{E07F9503-D7AD-44AF-AB6D-304F098FD858}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{E07F9503-D7AD-44AF-AB6D-304F098FD858}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{E07F9503-D7AD-44AF-AB6D-304F098FD858}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{E07F9503-D7AD-44AF-AB6D-304F098FD858}.Release|Any CPU.Build.0 = Release|Any CPU
+		{48748204-A472-4519-8598-A00D71355390}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{48748204-A472-4519-8598-A00D71355390}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{48748204-A472-4519-8598-A00D71355390}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{48748204-A472-4519-8598-A00D71355390}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

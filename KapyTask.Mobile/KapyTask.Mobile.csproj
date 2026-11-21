@@ -14,7 +14,7 @@
         <!-- For example: <RuntimeIdentifiers>maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers> -->
 
         <OutputType>Exe</OutputType>
-        <RootNamespace>KapyTask</RootNamespace>
+        <RootNamespace>KapyTask.Mobile</RootNamespace>
         <UseMaui>true</UseMaui>
         <UseMaterial3>true</UseMaterial3>
         <SingleProject>true</SingleProject>
@@ -22,7 +22,7 @@
         <Nullable>enable</Nullable>
 
         <!-- Display name -->
-        <ApplicationTitle>KapyTask</ApplicationTitle>
+        <ApplicationTitle>KapyTask.Mobile</ApplicationTitle>
 
         <!-- App Identifier -->
         <ApplicationId>com.goradef.kapytask</ApplicationId>

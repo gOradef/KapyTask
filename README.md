@@ -21,6 +21,7 @@ Todoist, конечно, удобен, однако у него есть так�
     - [ ] Open issue with accuracy of android's local notification service
 - [x] Feat. Привязка медиа файлов и ссылок к задаче
 - [ ] Экономния времени. Чтение расписания из kai.ru. Интеграция с [kaiSchedule2gCal](https://github.com/gOradef/kaiSchedule2gCal)
+- [ ] Feat. 
 ### Возможности (low value but nice to have)
 - [ ] UI. Система виджетов на главном экране для быстрого управления задачами
 - [ ] UX. Синхронизация с `calendar.google.com`
