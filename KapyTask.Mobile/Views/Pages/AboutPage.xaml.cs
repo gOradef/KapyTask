@@ -1,6 +1,6 @@
 using System.Windows.Input;
 
-namespace KapyTask.Views.Pages;
+namespace KapyTask.Mobile.Views.Pages;
 
 public partial class AboutPage : ContentPage
 {

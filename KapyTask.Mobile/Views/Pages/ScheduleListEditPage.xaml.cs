@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using KapyTask.Database;
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Database;
+using KapyTask.Mobile.Database.Tables;
 
-namespace KapyTask.Views.Modals;
+namespace KapyTask.Mobile.Views.Modals;
 
 public partial class ScheduleListEditPage : ContentPage, INotifyPropertyChanged
 {

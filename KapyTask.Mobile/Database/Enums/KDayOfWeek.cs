@@ -1,32 +1,29 @@
-using System.ComponentModel;
-using System.Reflection;
-
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 /// <summary>
 /// Basic System.DayOfWeek but monday as 1st element
 /// </summary>
 public enum KDayOfWeek
 {
-    [Description("Понедельник")]
+    [System.ComponentModel.Description("Понедельник")]
     Monday = 0,
     
-    [Description("Вторник")]
+    [System.ComponentModel.Description("Вторник")]
     Tuesday = 1,
     
-    [Description("Среда")]
+    [System.ComponentModel.Description("Среда")]
     Wednesday = 2,
     
-    [Description("Четверг")]
+    [System.ComponentModel.Description("Четверг")]
     Thursday = 3,
     
-    [Description("Пятница")]
+    [System.ComponentModel.Description("Пятница")]
     Friday = 4,
     
-    [Description("Суббота")]
+    [System.ComponentModel.Description("Суббота")]
     Saturday = 5,
     
-    [Description("Воскресенье")]
+    [System.ComponentModel.Description("Воскресенье")]
     Sunday = 6,
 }
 public static class KDayOfWeekExtensions

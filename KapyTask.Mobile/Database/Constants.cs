@@ -1,4 +1,4 @@
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public static class Constants
 {

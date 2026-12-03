@@ -12,4 +12,17 @@
         <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all"/>
     </ItemGroup>
 
+    <ItemGroup>
+        <PackageReference Include="Refit" Version="17.1.0" />
+        <PackageReference Include="Refit.Reflection" Version="17.1.0" />
+        <PackageReference Include="Refitter.SourceGenerator" Version="*" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="../KapyTask.Shared/KapyTask.Shared.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="wwwroot\favicon.svg" />
+    </ItemGroup>
 </Project>

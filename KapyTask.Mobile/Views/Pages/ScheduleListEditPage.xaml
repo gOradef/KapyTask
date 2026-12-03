@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:views="clr-namespace:KapyTask.Views"
-             xmlns:xtables="clr-namespace:KapyTask.Database.Tables"
-             xmlns:modals="clr-namespace:KapyTask.Views.Modals"
-             x:Class="KapyTask.Views.Modals.ScheduleListEditPage">
+             xmlns:views="clr-namespace:KapyTask.Mobile.Views"
+             xmlns:xtables="clr-namespace:KapyTask.Mobile.Database.Tables"
+             xmlns:modals="clr-namespace:KapyTask.Mobile.Views.Modals"
+             x:Class="KapyTask.Mobile.Views.Modals.ScheduleListEditPage">
     <NavigationPage.Title>Редактирование расписания</NavigationPage.Title>
     <ScrollView>
         <VerticalStackLayout

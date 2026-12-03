@@ -1,10 +1,11 @@
 using System.Diagnostics;
 using CommunityToolkit.Maui.Alerts;
-using KapyTask.Database;
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Services;
+using KapyTask.Shared.Models;
 using SQLite;
+using AttachmentType = KapyTask.Shared.Models.AttachmentType;
 
-namespace KapyTask.Database.Tables;
+namespace KapyTask.Mobile.Database.Tables;
 
 public class KAttachmentItem
 {
@@ -19,41 +20,22 @@ public class KAttachmentItem
     public string Path { get; set; }
     public string Name { get; set; }
 
+    public async Task OpenAsync()
+    {
+        var dto = new AttachmentDto
+        {
+            Id = Id,
+            TaskId = TaskId,
+            AttachmentType = AttachmentType,
+            Path = Path,
+            Name = Name,
+            MarkDeleted = MarkDeleted
+        };
 
+        await dto.OpenAsync();
+    }
+    
     [Ignore] 
     public bool MarkDeleted { get; set; }
 
-    public async void Open()
-    {
-        try
-        {
-            if (AttachmentType == AttachmentType.WebLink)
-                await Browser.Default.OpenAsync(Path);
-            else
-            {
-                if (!File.Exists(Path))
-                {
-                    await Toast.Make("Файл не найден").Show();
-                    Debug.WriteLine($"Path of nof founded attachment is: {Path}");
-                    return;
-                }
-                await Launcher.Default.OpenAsync(new OpenFileRequest
-                {
-                    Title = Name,
-                    File = new ReadOnlyFile(Path)
-                });
-            }
-        }
-        catch(Exception ex)
-        {
-            await Toast.Make($"Не получилось открыть приложение: {Name}\n").Show();
-            Debug.WriteLine($"Exception: {ex.Message}");
-        }
-    }
-}
-
-public enum AttachmentType
-{
-    WebLink,
-    File
 }

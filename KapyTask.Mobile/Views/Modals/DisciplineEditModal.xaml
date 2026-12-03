@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:cs="clr-namespace:KapyTask.Views.Modals"
-             x:Class="KapyTask.Views.Modals.DisciplineEditModal"
+             xmlns:cs="clr-namespace:KapyTask.Mobile.Views.Modals"
+             x:Class="KapyTask.Mobile.Views.Modals.DisciplineEditModal"
              Title="Дисциплина"
              x:DataType="cs:DisciplineEditModal">
     

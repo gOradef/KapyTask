@@ -1,0 +1,85 @@
+@page "/"
+@page "/tasks"
+@inject TaskService Svc
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="m-0">Задачи</h3>
+    <div>
+        <button class="btn btn-primary me-2" @onclick='() => Nav.NavigateTo("/tasks/new")'>+ Новая</button>
+        <button class="btn btn-outline-secondary me-2" @onclick="Load">Обновить</button>
+        <button class="btn btn-outline-secondary" @onclick="Logout">Выйти</button>
+    </div>
+</div>
+
+<input class="form-control mb-3" placeholder="Поиск..." @bind="_filter" @bind:event="oninput" />
+
+@if (_error != null) { <div class="alert alert-danger">@_error</div> }
+
+@if (_tasks == null)
+{
+    <p>Загрузка...</p>
+}
+else if (!Filtered.Any())
+{
+    <p class="text-muted">Задач нет</p>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr><th>Название</th><th>Дисциплина</th><th>Дедлайн</th><th></th><th></th></tr>
+        </thead>
+        <tbody>
+        @foreach (var t in Filtered)
+        {
+            <tr>
+                <td>
+                    @t.Name
+                    @if (!string.IsNullOrWhiteSpace(t.Description))
+                    {
+                        <div class="small text-muted">@t.Description</div>
+                    }
+                </td>
+                <td>@t.DisciplineName</td>
+                <td>@(t.Deadline?.ToString("dd.MM.yyyy HH:mm"))</td>
+                <td>@(t.HasAttachments ? "📎" : "")</td>
+                <td class="text-end">
+                    <button class="btn btn-sm btn-outline-primary"
+                            @onclick='() => Nav.NavigateTo($"/tasks/{t.Id}")'>Открыть</button>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+
+@code {
+    private List<TaskDto>? _tasks;
+    private string _filter = "";
+    private string? _error;
+
+    private IEnumerable<TaskDto> Filtered => _tasks!.Where(t =>
+        string.IsNullOrWhiteSpace(_filter) ||
+        (t.Name?.Contains(_filter, StringComparison.OrdinalIgnoreCase) ?? false) ||
+        (t.Description?.Contains(_filter, StringComparison.OrdinalIgnoreCase) ?? false));
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        await Load();
+    }
+
+    private async Task Load()
+    {
+        try { _tasks = await Svc.GetTasksAsync(); _error = null; }
+        catch (Exception ex) { _error = ex.Message; _tasks = []; }
+    }
+
+    private async Task Logout()
+    {
+        await Auth.ClearAsync();
+        Nav.NavigateTo("/login");
+    }
+}

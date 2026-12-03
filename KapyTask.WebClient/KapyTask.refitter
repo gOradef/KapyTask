@@ -1,0 +1,10 @@
+{
+  "openApiPath": "openapi.json",
+  "namespace": "KapyTask.WebClient.Api",
+  "naming": {
+    "useOpenApiTitle": false,
+    "interfaceName": "IKapyTaskApi"
+  },
+  "generateContracts": false,
+  "additionalNamespaces": [ "KapyTask.Shared.Models" ]
+}

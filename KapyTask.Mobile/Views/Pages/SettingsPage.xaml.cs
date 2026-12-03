@@ -1,10 +1,10 @@
-using KapyTask.Database;
-using KapyTask.Database.Tables;
-using KapyTask.Views.Modals;
-using KapyTask.Views.Pages;
+using KapyTask.Mobile.Database.Tables;
 using System.Text.Json;
+using KapyTask.Mobile.Database;
+using KapyTask.Mobile.Views.Modals;
+using KapyTask.Mobile.Views.Pages;
 
-namespace KapyTask.Views;
+namespace KapyTask.Mobile.Views;
 
 public partial class SettingsPage : ContentPage
 {

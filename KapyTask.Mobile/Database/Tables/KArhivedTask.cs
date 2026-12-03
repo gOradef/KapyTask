@@ -1,7 +1,7 @@
 using SQLite;
-using static KapyTask.Database.DaysLeftRecord;
+using static KapyTask.Mobile.Database.DaysLeftRecord;
 
-namespace KapyTask.Database.Tables;
+namespace KapyTask.Mobile.Database.Tables;
 
 /// <summary>
 /// Stands for KapyTask = KTask

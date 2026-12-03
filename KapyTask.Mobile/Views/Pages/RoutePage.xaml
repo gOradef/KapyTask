@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:xpages="clr-namespace:KapyTask.Mobile.Views.Pages"
+             x:Class="KapyTask.Mobile.Views.Pages.RoutePage">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="30" Spacing="25">
+            <Label
+                Text="Страница хоста приложения"
+                Style="{StaticResource Headline}"
+                SemanticProperties.HeadingLevel="Level1" />
+
+            <Label x:Name="CurrentLabel" />
+
+            <VerticalStackLayout Spacing="8" x:DataType="xpages:RoutePage">
+                <Label Text="{Binding ServerAddress, StringFormat='Address: {0}'}" />
+                <Label Text="{Binding IsServerLoaded, StringFormat='Loaded: {0}'}" />
+                <Label Text="{Binding IsServerRunning, StringFormat='Running: {0}'}" />
+                <Label Text="{Binding LanAddress, StringFormat='LAN: {0}'}" />
+
+                <HorizontalStackLayout Spacing="12">
+                    <Button Text="Load"  Clicked="OnLoadClicked"  IsEnabled="{Binding CanLoadServer}" />
+                    <Button Text="Start" Clicked="OnStartClicked" IsEnabled="{Binding CanStartServer}" />
+                    <Button Text="Stop"  Clicked="OnStopClicked"  IsEnabled="{Binding CanStopServer}" />
+                </HorizontalStackLayout>
+
+                <!-- QR code -->
+                <Image Source="{Binding QrCodeImage}"
+                       IsVisible="{Binding HasQrCode}"
+                       WidthRequest="220"
+                       HeightRequest="220"
+                       HorizontalOptions="Center"
+                       Margin="0,16,0,0" />
+
+                <Label Text="{Binding QrUrl}"
+                       IsVisible="{Binding HasQrCode}"
+                       HorizontalTextAlignment="Center"
+                       FontSize="12" />
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>

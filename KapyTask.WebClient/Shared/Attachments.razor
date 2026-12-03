@@ -1,0 +1,146 @@
+@inject TaskService Svc
+
+<h5>Вложения</h5>
+
+@if (_error != null) { <div class="alert alert-danger">@_error</div> }
+
+<div class="mb-3">
+    <label class="form-label">Загрузить файл с компьютера на телефон</label>
+    <InputFile OnChange="OnFilesSelected" multiple class="form-control" disabled="@_busy" />
+    @if (_busy) { <div class="small text-muted mt-1">@_status</div> }
+</div>
+
+<div class="input-group mb-3">
+    <input class="form-control" placeholder="Название ссылки" @bind="_linkName" />
+    <input class="form-control" placeholder="https://..." @bind="_linkUrl" />
+    <button class="btn btn-outline-primary" @onclick="AddLink" disabled="@_busy">Добавить ссылку</button>
+</div>
+
+@if (_all.Count == 0)
+{
+    <p class="text-muted">Вложений нет</p>
+}
+else
+{
+    <ul class="list-group">
+    @foreach (var a in _all)
+    {
+        <li class="list-group-item">
+        @if (_editing?.Id == a.Id)
+        {
+            <input class="form-control mb-1" @bind="_editing.Name" placeholder="Название" />
+            @if (_editing.AttachmentType == AttachmentType.WebLink)
+            {
+                <input class="form-control mb-2" @bind="_editing.Path" placeholder="URL" />
+            }
+            <button class="btn btn-sm btn-primary me-1" @onclick="SaveEdit">Сохранить</button>
+            <button class="btn btn-sm btn-outline-secondary" @onclick="() => _editing = null">Отмена</button>
+        }
+        else
+        {
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <span class="me-1">@(a.AttachmentType == AttachmentType.File ? "📄" : "🔗")</span>
+                    <strong>@a.Name</strong>
+                    @if (a.AttachmentType == AttachmentType.WebLink)
+                    {
+                        <div class="small text-muted">@a.Path</div>
+                    }
+                </div>
+                <div>
+                    @if (a.AttachmentType == AttachmentType.File)
+                    {
+                        <button class="btn btn-sm btn-outline-success me-1" @onclick="() => Download(a)">Скачать</button>
+                    }
+                    else
+                    {
+                        <a class="btn btn-sm btn-outline-success me-1" href="@a.Path" target="_blank" rel="noopener">Открыть</a>
+                    }
+                    <button class="btn btn-sm btn-outline-primary me-1" @onclick="() => StartEdit(a)">Изменить</button>
+                    <button class="btn btn-sm btn-outline-danger" @onclick="() => Delete(a)">Удалить</button>
+                </div>
+            </div>
+        }
+        </li>
+    }
+    </ul>
+}
+
+@code {
+    [Parameter, EditorRequired] public TaskDto TaskItem { get; set; } = default!;
+
+    private const long MaxFileSize = 50L * 1024 * 1024;   // base64 в JSON, держим умеренно
+
+    private List<AttachmentDto> _all = [];
+    private AttachmentDto? _editing;
+    private string? _error, _status;
+    private string _linkName = "", _linkUrl = "";
+    private bool _busy;
+
+    protected override void OnParametersSet() => _all = TaskItem.Attachments?.ToList() ?? [];
+
+    // Единая точка записи: шлём полный список, получаем актуальный (с Id)
+    private async Task Push()
+    {
+        _all = await Svc.SetAttachmentsAsync(TaskItem.Id, _all);
+        TaskItem.Attachments = _all;
+    }
+
+    private async Task Run(Func<Task> action)
+    {
+        _busy = true; _error = null;
+        try { await action(); }
+        catch (Exception ex) { _error = ex.Message; }
+        finally { _busy = false; _status = null; }
+    }
+
+    private Task OnFilesSelected(InputFileChangeEventArgs e) => Run(async () =>
+    {
+        foreach (var f in e.GetMultipleFiles(20))
+        {
+            _status = $"Загрузка: {f.Name} ...";
+            StateHasChanged();
+            await using var stream = f.OpenReadStream(MaxFileSize);
+            var uploaded = await Svc.UploadFileAsync(f.Name, f.ContentType, stream);
+            uploaded.TaskId = TaskItem.Id;
+            uploaded.AttachmentType = AttachmentType.File;
+            _all.Add(uploaded);
+        }
+        await Push();
+    });
+
+    private Task AddLink() => Run(async () =>
+    {
+        if (string.IsNullOrWhiteSpace(_linkUrl)) return;
+        _all.Add(new AttachmentDto
+        {
+            TaskId = TaskItem.Id,
+            AttachmentType = AttachmentType.WebLink,
+            Name = string.IsNullOrWhiteSpace(_linkName) ? _linkUrl : _linkName,
+            Path = _linkUrl.Trim()
+        });
+        await Push();
+        _linkName = _linkUrl = "";
+    });
+
+    private Task Download(AttachmentDto a) => Run(() => Svc.DownloadAsync(a));
+
+    private void StartEdit(AttachmentDto a) => _editing = new AttachmentDto
+    {
+        Id = a.Id, TaskId = a.TaskId, AttachmentType = a.AttachmentType, Path = a.Path, Name = a.Name
+    };
+
+    private Task SaveEdit() => Run(async () =>
+    {
+        var i = _all.FindIndex(x => x.Id == _editing!.Id);
+        if (i >= 0) _all[i] = _editing!;
+        _editing = null;
+        await Push();
+    });
+
+    private Task Delete(AttachmentDto a) => Run(async () =>
+    {
+        _all.Remove(a);     // сервер удаляет всё, чего нет в списке
+        await Push();
+    });
+}

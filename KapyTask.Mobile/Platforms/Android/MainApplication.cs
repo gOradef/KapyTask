@@ -1,7 +1,7 @@
 ﻿using Android.App;
 using Android.Runtime;
 
-namespace KapyTask;
+namespace KapyTask.Mobile;
 
 [Application]
 public class MainApplication : MauiApplication

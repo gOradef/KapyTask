@@ -1,4 +1,4 @@
-﻿namespace KapyTask;
+﻿namespace KapyTask.Mobile;
 
 public partial class AppShell : Shell
 {

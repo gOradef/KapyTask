@@ -1,7 +1,7 @@
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Database.Tables;
 using SQLite;
 
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public partial class KapyTaskDatabase
 {
@@ -74,10 +74,5 @@ public partial class KapyTaskDatabase
                 await db.UpdateAsync(task);
         }
 
-        public async void DeleteTask(KTask task)
-        {
-            var db = await GetDb();
-            await db.DeleteAsync(task);
-        }
     }
 }

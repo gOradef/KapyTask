@@ -1,44 +1,36 @@
-using System.Collections.ObjectModel;
 using System.Diagnostics;
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Database.Tables;
+using KapyTask.Shared.Models;
 using SQLite;
 
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public partial class KapyTaskDatabase
 {
     private AttachmentOperations _attachments;
     public AttachmentOperations Attachments => _attachments ??= new AttachmentOperations(this);
-    
+
     public class AttachmentOperations(KapyTaskDatabase db) : BaseOperations(db)
     {
-        /// <summary>
-        /// Simply inserts attachment to table
-        /// </summary>
-        /// <param name="attachment">Attachment to insert or update</param>
-        public async Task InsertAttachment(KAttachmentItem attachment)
+        public async Task<List<KAttachmentItem>> SetAttachmentsForTask(List<KAttachmentItem> attachments, int taskIdToLink)
         {
-            var db = await GetDb();
-            await db.InsertAsync(attachment);
-        }
-        public async Task SetAttachmentsForTask(ObservableCollection<KAttachmentItem> attachments, KTask taskTo)
-        {
-            if (taskTo is null)
-                return;
-
             var db = await GetDb();
             var conn = db.GetConnection();
-            attachments ??= new ObservableCollection<KAttachmentItem>();
+            attachments ??= new List<KAttachmentItem>();
 
             List<KAttachmentItem> deletedItems;
 
             conn.BeginTransaction();
             try
             {
-                var keepIds = attachments.Where(a => a.Id != 0).Select(a => a.Id).ToHashSet();
-                deletedItems = conn.Table<KAttachmentItem>()
-                    .Where(a => a.TaskId == taskTo.Id && !keepIds.Contains(a.Id))
+                var existing = conn.Table<KAttachmentItem>()
+                    .Where(a => a.TaskId == taskIdToLink)
                     .ToList();
+                var existingById = existing.ToDictionary(a => a.Id);
+
+                // Удаляем всё, чего нет в присланном списке
+                var keepIds = attachments.Where(a => a.Id != 0).Select(a => a.Id).ToHashSet();
+                deletedItems = existing.Where(a => !keepIds.Contains(a.Id)).ToList();
 
                 foreach (var item in deletedItems)
                 {
@@ -46,19 +38,31 @@ public partial class KapyTaskDatabase
                     conn.Delete(item);
                 }
 
+                // Обновляем существующие: имя всегда, путь только у веб-ссылок
+                foreach (var a in attachments.Where(a => a.Id != 0 && existingById.ContainsKey(a.Id)))
+                {
+                    var row = existingById[a.Id];
+                    var changed = false;
+
+                    if (row.Name != a.Name) { row.Name = a.Name; changed = true; }
+                    if (row.AttachmentType == AttachmentType.WebLink && row.Path != a.Path)
+                    {
+                        row.Path = a.Path;
+                        changed = true;
+                    }
+                    if (changed) conn.Update(row);
+                }
+
+                // Вставляем новые (Id == 0)
                 var toInsert = attachments.Where(a => a.Id == 0).ToList();
                 foreach (var item in toInsert)
                 {
-                    
                     Debug.WriteLine($"Inserting row in set method: {item.Path}");
-                    item.TaskId = taskTo.Id;
+                    item.TaskId = taskIdToLink;
                 }
 
                 if (toInsert.Count > 0)
-                {
-                    Debug.WriteLine($"Inserting ALL row in set method: {toInsert.Select(a => a.Name)}");
                     conn.InsertAll(toInsert);
-                }
 
                 conn.Commit();
             }
@@ -68,12 +72,17 @@ public partial class KapyTaskDatabase
                 throw;
             }
 
-            // Delete physical files only AFTER the database transaction commits
+            // Физические файлы удаляем только ПОСЛЕ коммита транзакции
             foreach (var item in deletedItems)
             {
                 Debug.WriteLine($"Deleting file in set method: {item.Name}");
                 DeleteLocalFileSafe(item.Path);
             }
+
+            // Возвращаем актуальный список вложений задачи (с сгенерированными Id)
+            return conn.Table<KAttachmentItem>()
+                .Where(a => a.TaskId == taskIdToLink)
+                .ToList();
         }
 
         private static void DeleteLocalFileSafe(string? filePath)
@@ -97,8 +106,6 @@ public partial class KapyTaskDatabase
                 Debug.WriteLine($"Failed to delete attachment file '{filePath}': {ex}");
             }
         }
-
-
 
         public async Task DeleteAttachment(KAttachmentItem attachment)
         {

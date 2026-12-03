@@ -3,10 +3,11 @@ using System.ComponentModel;
 using System.Diagnostics;
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core.Extensions;
-using KapyTask.Database;
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Database;
+using KapyTask.Shared.Models;
+using KapyTask.Mobile.Database.Tables;
 
-namespace KapyTask.Views.Modals;
+namespace KapyTask.Mobile.Views.Modals;
 
 /// <summary>
 /// Modal for editing task. 
@@ -376,6 +377,11 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
             await DisplayAlertAsync("Ошибка", "Введите название задачи", "OK");
             return;
         }
+        if (SelectedDiscipline == null)
+        {
+            await DisplayAlertAsync("Ошибка", "Введите название задачи", "OK");
+            return;
+        }
 
         if (IsNewTask)
         {
@@ -394,7 +400,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
             attachment.TaskId = KTask.Id;
         }
         KTask.Attachments = DisplayedAttachments.ToList();
-        await db.Attachments.SetAttachmentsForTask(DisplayedAttachments, KTask);
+        await db.Attachments.SetAttachmentsForTask(DisplayedAttachments.ToList(), KTask.Id);
         await Navigation.PopModalAsync();
         return;
     }
@@ -510,7 +516,7 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
 
         if (attachment is null || string.IsNullOrWhiteSpace(attachment.Path)) return;
 
-        attachment.Open();
+        await attachment.OpenAsync();
     }
 
     /// TODO: 1. Check files for leaks

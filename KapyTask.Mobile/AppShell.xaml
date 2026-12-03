@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <Shell
-    x:Class="KapyTask.AppShell"
+    x:Class="KapyTask.Mobile.AppShell"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:views="clr-namespace:KapyTask.Views"
-    xmlns:pages="clr-namespace:KapyTask.Views.Pages"
+    xmlns:views="clr-namespace:KapyTask.Mobile.Views"
+    xmlns:pages="clr-namespace:KapyTask.Mobile.Views.Pages"
     Title="KapyTask">
 
     <TabBar>
         <Tab Title="Текущие" Icon="icons8_home.png">
-            <ShellContent ContentTemplate="{DataTemplate pages:MainPage}"
+            <ShellContent ContentTemplate="{DataTemplate pages:TasksPage}"
                           Route="MainPage"/>
         </Tab>
-        <Tab Title="Поиск" Icon="icons8_search.png">
-            <ShellContent ContentTemplate="{DataTemplate views:SearchPage}"
-                          Route="SettingsPage"/>
+        <Tab Title="Сервер" Icon="server.png">
+            <ShellContent ContentTemplate="{DataTemplate pages:RoutePage}"
+                          Route="RoutePage"/>
         </Tab>
         <Tab Title="Настройки" Icon="icons8_settings.png">
             <ShellContent ContentTemplate="{DataTemplate views:SettingsPage}"

@@ -7,6 +7,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask.WebClient", "KapyT
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask.Mobile", "KapyTask.Mobile\KapyTask.Mobile.csproj", "{48748204-A472-4519-8598-A00D71355390}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "KapyTask.Shared", "KapyTask.Shared\KapyTask.Shared.csproj", "{70D79CE7-9841-4668-A20B-CD2B0930B228}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ApiTests", "ApiTests\ApiTests.csproj", "{4BAE9E3D-35CD-4F8B-98E5-5177F66990D5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -30,11 +34,22 @@ Global
 		{48748204-A472-4519-8598-A00D71355390}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{48748204-A472-4519-8598-A00D71355390}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{48748204-A472-4519-8598-A00D71355390}.Release|Any CPU.Build.0 = Release|Any CPU
+		{70D79CE7-9841-4668-A20B-CD2B0930B228}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{70D79CE7-9841-4668-A20B-CD2B0930B228}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{70D79CE7-9841-4668-A20B-CD2B0930B228}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{70D79CE7-9841-4668-A20B-CD2B0930B228}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4BAE9E3D-35CD-4F8B-98E5-5177F66990D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4BAE9E3D-35CD-4F8B-98E5-5177F66990D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4BAE9E3D-35CD-4F8B-98E5-5177F66990D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4BAE9E3D-35CD-4F8B-98E5-5177F66990D5}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {58001AB5-238A-4F49-8ED4-EED28AB12DB9}
+	EndGlobalSection
+	GlobalSection(RiderSharedRunConfigurations) = postSolution
+		File = .publishBlazor.run\Publish Blazor to Mobile.run.xml
 	EndGlobalSection
 EndGlobal

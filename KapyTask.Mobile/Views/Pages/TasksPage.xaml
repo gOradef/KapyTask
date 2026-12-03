@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
-    x:Class="KapyTask.Views.Pages.MainPage"
+    x:Class="KapyTask.Mobile.Views.Pages.TasksPage"
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:material="clr-namespace:HorusStudio.Maui.MaterialDesignControls;assembly=HorusStudio.Maui.MaterialDesignControls"
-    xmlns:xtables="clr-namespace:KapyTask.Database.Tables"
-    xmlns:xviews="clr-namespace:KapyTask.Views.Pages"
+    xmlns:xtables="clr-namespace:KapyTask.Mobile.Database.Tables"
+    xmlns:xviews="clr-namespace:KapyTask.Mobile.Views.Pages"
     Title="Текущие задачи">
 
     <ScrollView VerticalScrollBarVisibility="Never">
@@ -22,12 +22,12 @@
                 Text="Опмяя-eeeewh учиться 🐈" />
 
             <ActivityIndicator
-                x:DataType="xviews:MainPage"
+                x:DataType="xviews:TasksPage"
                 IsRunning="{Binding IsUpdating}"
                 IsVisible="{Binding IsTasksLoaded}" />
             <CollectionView
                 x:Name="TasksCollectionView"
-                x:DataType="xviews:MainPage"
+                x:DataType="xviews:TasksPage"
                 ItemsSource="{Binding DisplayedKTasks}"
                 SelectionChanged="ListViewTasks_OnItemSelected"
                 SelectionMode="Single">
@@ -97,7 +97,7 @@
             </CollectionView>
             <material:MaterialButton Clicked="ButtonCreateTask_Clicked" Text="Создать новую задачу" />
             <material:MaterialButton
-                x:DataType="xviews:MainPage"
+                x:DataType="xviews:TasksPage"
                 BackgroundColor="{StaticResource Gray600}"
                 Command="{Binding ButtonToggleArchiveList}"
                 IsBusy="{Binding IsLoadingArchivedTasks}"
@@ -116,7 +116,7 @@
                             Text="Очистить архив" />
                         <material:MaterialDivider Margin="10" />
                         <CollectionView
-                            x:DataType="xviews:MainPage"
+                            x:DataType="xviews:TasksPage"
                             ItemsSource="{Binding ArchivedKTasks}"
                             SelectionMode="None">
                             <CollectionView.ItemTemplate>

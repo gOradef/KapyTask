@@ -2,13 +2,14 @@
 using System.ComponentModel;
 using CommunityToolkit.Maui.Alerts;
 using CommunityToolkit.Maui.Core;
-using KapyTask.Database;
-using KapyTask.Database.Tables;
-using KapyTask.Views.Modals;
+using KapyTask.Mobile.Database;
+using KapyTask.Mobile.Database.Tables;
+using KapyTask.Mobile.Views.Modals;
+using Shiny.Net.HttpServer;
 
-namespace KapyTask.Views.Pages;
+namespace KapyTask.Mobile.Views.Pages;
 
-public partial class MainPage : ContentPage, INotifyPropertyChanged
+public partial class TasksPage : ContentPage, INotifyPropertyChanged
 {
     private KapyTaskDatabase db;
     private bool _isUpdating = false;
@@ -71,7 +72,7 @@ public partial class MainPage : ContentPage, INotifyPropertyChanged
         }
     }
 
-    public MainPage(KapyTaskDatabase db)
+    public TasksPage(KapyTaskDatabase db)
     {
         InitializeComponent();
         this.db = db;
@@ -79,7 +80,7 @@ public partial class MainPage : ContentPage, INotifyPropertyChanged
         IsTasksLoaded = false;
     }
 
-    protected override void OnAppearing()
+    protected override async void OnAppearing()
     {
         base.OnAppearing();
         _ = UpdateTasksAsync();

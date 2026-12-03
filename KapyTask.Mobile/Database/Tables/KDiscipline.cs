@@ -1,7 +1,7 @@
 using System.Text.Json.Serialization;
 using SQLite;
 
-namespace KapyTask.Database.Tables;
+namespace KapyTask.Mobile.Database.Tables;
 
 public class KDiscipline
 {

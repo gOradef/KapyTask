@@ -1,7 +1,7 @@
 using SQLite;
-using static KapyTask.Database.DaysLeftRecord;
+using static KapyTask.Mobile.Database.DaysLeftRecord;
 
-namespace KapyTask.Database.Tables;
+namespace KapyTask.Mobile.Database.Tables;
 
 /// <summary>
 /// Stands for KapyTask = KTask
@@ -65,10 +65,9 @@ public class KTask
     
     public int? NotificationId { get; set; }
     
-    // Храним как long (Unix timestamp в секундах)
+    // Unix timestamp in seconds
     public long? NotificationTimeUnix { get; set; }
     
-    // Удобное свойство для работы с DateTime в коде
     [Ignore]
     public DateTime? NotificationTime
     {

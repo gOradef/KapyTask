@@ -1,0 +1,87 @@
+@page "/tasks/new"
+@page "/tasks/{Id:int}"
+@inject TaskService Svc
+@inject AuthState Auth
+@inject NavigationManager Nav
+
+<h3>@(Id == null ? "Новая задача" : "Задача")</h3>
+
+@if (_error != null) { <div class="alert alert-danger">@_error</div> }
+@if (_saved) { <div class="alert alert-success">Сохранено</div> }
+
+@if (_task == null)
+{
+    <p>Загрузка...</p>
+}
+else
+{
+    <EditForm Model="_task" OnValidSubmit="Save">
+        <div class="mb-2">
+            <label class="form-label">Название</label>
+            <InputText class="form-control" @bind-Value="_task.Name" />
+        </div>
+        <div class="mb-2">
+            <label class="form-label">Описание</label>
+            <InputTextArea class="form-control" rows="4" @bind-Value="_task.Description" />
+        </div>
+        @if (!string.IsNullOrEmpty(_task.DisciplineName))
+        {
+            <div class="mb-2 text-muted">Дисциплина: @_task.DisciplineName</div>
+        }
+        <div class="row">
+            <div class="col-md-6 mb-2">
+                <label class="form-label">Дедлайн</label>
+                <InputDate Type="InputDateType.DateTimeLocal" class="form-control" @bind-Value="_task.Deadline" />
+            </div>
+            <div class="col-md-6 mb-2">
+                <label class="form-label">Планируемое время</label>
+                <InputDate Type="InputDateType.DateTimeLocal" class="form-control" @bind-Value="_task.UserPlannedTimeTodo" />
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary me-2">Сохранить</button>
+        <button type="button" class="btn btn-outline-secondary"
+                @onclick='() => Nav.NavigateTo("/tasks")'>К списку</button>
+    </EditForm>
+
+    @if (_task.Id != 0)
+    {
+        <hr />
+        <Attachments TaskItem="_task" />
+    }
+    else
+    {
+        <p class="text-muted mt-3">Вложения можно добавить после первого сохранения.</p>
+    }
+}
+
+@code {
+    [Parameter] public int? Id { get; set; }
+    private TaskDto? _task;
+    private string? _error;
+    private bool _saved;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (!Auth.IsAuthenticated) { Nav.NavigateTo("/login"); return; }
+        _saved = false; _error = null;
+        try
+        {
+            _task = Id == null ? new TaskDto() : await Svc.GetTaskAsync(Id.Value);
+            if (_task == null) _error = "Задача не найдена";
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+
+    private async Task Save()
+    {
+        _error = null;
+        try
+        {
+            var isNew = _task!.Id == 0;
+            _task = await Svc.SaveTaskAsync(_task);
+            if (isNew) Nav.NavigateTo($"/tasks/{_task.Id}");   // остаёмся на странице, чтобы добавить вложения
+            else _saved = true;
+        }
+        catch (Exception ex) { _error = ex.Message; }
+    }
+}

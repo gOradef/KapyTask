@@ -1,8 +1,9 @@
 // KapyTaskDatabase.Schedule.cs - Schedule operations file
-using KapyTask.Database.Tables;
+
+using KapyTask.Mobile.Database.Tables;
 using SQLite;
 
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public partial class KapyTaskDatabase
 {

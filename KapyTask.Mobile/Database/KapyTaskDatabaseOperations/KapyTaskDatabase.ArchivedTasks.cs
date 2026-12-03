@@ -1,8 +1,7 @@
-using KapyTask.Database.Tables;
-using SQLite;
-using System.Threading.Tasks;
+using KapyTask.Mobile.Database.Tables;
+using KapyTask.Shared.Models;
 
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public partial class KapyTaskDatabase
 {

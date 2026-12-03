@@ -1,0 +1,6 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Publish Blazor to Mobile" type="DotNetFolderPublish" factoryName="Publish to folder">
+    <riderPublish configuration="Debug" delete_existing_files="true" platform="Any CPU" self_contained="true" target_folder="$PROJECT_DIR$/KapyTask.Mobile/Server" target_framework="net10.0" uuid_high="-2269931843435543377" uuid_low="-6094161604741441448" />
+    <method v="2" />
+  </configuration>
+</component>

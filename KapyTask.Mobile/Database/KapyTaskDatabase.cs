@@ -1,7 +1,7 @@
 using SQLite;
-using KapyTask.Database.Tables;
+using KapyTask.Mobile.Database.Tables;
 
-namespace KapyTask.Database;
+namespace KapyTask.Mobile.Database;
 
 public partial class KapyTaskDatabase
 {
