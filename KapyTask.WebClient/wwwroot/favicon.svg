@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg width="512" height="512" viewBox="0 0 456 456" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" xmlns:serif="http://www.serif.com/" style="fill-rule:evenodd;clip-rule:evenodd;stroke-linejoin:round;stroke-miterlimit:2;">
+    <!-- Simple "K" made of two lines - MUCH BIGGER -->
+    <line x1="128" y1="88" x2="128" y2="368" style="stroke:#fff;stroke-width:20;stroke-linecap:round;"/>
+    <line x1="128" y1="228" x2="328" y2="88" style="stroke:#fff;stroke-width:20;stroke-linecap:round;"/>
+    <text x="238" y="320" text-anchor="middle" style="fill:#fff;font-family:Helvetica, Arial, sans-serif;font-size:68;font-weight:500;letter-spacing:3;">Task</text>
+</svg>
