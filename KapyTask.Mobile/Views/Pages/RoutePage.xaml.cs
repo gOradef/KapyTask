@@ -1,5 +1,6 @@
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using KapyTask.Mobile.ServerApi;
 using QRCoder;
 using Shiny.Net.HttpServer;
 using Uri = System.Uri;
@@ -13,6 +14,8 @@ namespace KapyTask.Mobile.Views.Pages;
 
 public partial class RoutePage : ContentPage
 {
+    private const int MinPasswordLength = 6;
+
     private HttpServer? _server;
     private ImageSource? _qrCodeImage;
 
@@ -85,9 +88,8 @@ public partial class RoutePage : ContentPage
             if (lan is "Not on Wi-Fi" or "Unknown" or "127.0.0.1" || string.IsNullOrWhiteSpace(lan))
                 return null;
 
-            // Prefer the port the server actually bound to.
-            // Shiny exposes ListenUrl like "http://0.0.0.0:5000" or similar.
-            var port = 5000;
+            // Default matches the port configured in MauiProgram
+            var port = 8080;
             if (Uri.TryCreate(_server.ListenUrl, UriKind.Absolute, out var uri) && uri.Port > 0)
                 port = uri.Port;
 
@@ -138,6 +140,7 @@ public partial class RoutePage : ContentPage
 
         NotifyServerState();
         RefreshQrCode();
+        UpdatePasswordStatus();
     }
 
     private void NotifyServerState()
@@ -177,6 +180,8 @@ public partial class RoutePage : ContentPage
         }
     }
 
+    // ===================== Server buttons =====================
+
     private void OnLoadClicked(object sender, EventArgs e)
     {
         _server ??= Handler?.MauiContext?.Services.GetService<HttpServer>();
@@ -195,10 +200,15 @@ public partial class RoutePage : ContentPage
             {
                 await server.StartAsync();
                 System.Diagnostics.Debug.WriteLine($"Started: {server.ListenUrl}");
+
+                // First run only: the generated password exists in memory just once
+                if (GetAuth()?.InitialPassword != null)
+                    await ShowPasswordAsync();
             }
             catch (Exception ex)
             {
                 System.Diagnostics.Debug.WriteLine($"Start failed: {ex}");
+                await DisplayAlertAsync("Start failed", ex.Message, "OK");
             }
             finally
             {
@@ -226,6 +236,100 @@ public partial class RoutePage : ContentPage
                 NotifyServerState();
                 RefreshQrCode();
             }
+        }
+    }
+
+    // ===================== Password management =====================
+
+    private AuthService? GetAuth() =>
+        Handler?.MauiContext?.Services.GetService<AuthService>();
+
+    private void UpdatePasswordStatus()
+    {
+        var auth = GetAuth();
+        PasswordStatusLabel.Text = auth?.InitialPassword != null
+            ? "Web password: generated, not yet changed (tap Show password)"
+            : "Web password: set (stored as a hash, cannot be shown)";
+    }
+
+    private async void OnChangePasswordClicked(object sender, EventArgs e) => await ChangePasswordAsync();
+
+    private async Task ShowPasswordAsync()
+    {
+        var auth = GetAuth();
+        if (auth == null)
+        {
+            await DisplayAlertAsync("Web access password", "Auth service is not available.", "OK");
+            return;
+        }
+
+        if (auth.InitialPassword is not { } pwd)
+        {
+            await DisplayAlertAsync(
+                "Web access password",
+                "The password is stored only as a hash, so it cannot be shown. " +
+                "Use \"Change password\" to set a new one.",
+                "OK");
+            return;
+        }
+
+        var copy = await DisplayAlertAsync("Web access password", pwd, "Copy", "Close");
+        if (copy)
+            await Clipboard.Default.SetTextAsync(pwd);
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        var auth = GetAuth();
+        if (auth == null)
+        {
+            await DisplayAlertAsync("Change password", "Auth service is not available.", "OK");
+            return;
+        }
+
+        var first = await DisplayPromptAsync(
+            "Change password",
+            $"New web password (at least {MinPasswordLength} characters):",
+            accept: "Next",
+            cancel: "Cancel",
+            placeholder: "New password");
+
+        if (first == null)
+            return; // cancelled
+
+        if (first.Length < MinPasswordLength)
+        {
+            await DisplayAlertAsync("Change password",
+                $"Password must be at least {MinPasswordLength} characters.", "OK");
+            return;
+        }
+
+        var second = await DisplayPromptAsync(
+            "Change password",
+            "Repeat the new password:",
+            accept: "Save",
+            cancel: "Cancel",
+            placeholder: "Repeat password");
+
+        if (second == null)
+            return;
+
+        if (second != first)
+        {
+            await DisplayAlertAsync("Change password", "Passwords do not match.", "OK");
+            return;
+        }
+
+        try
+        {
+            await auth.SetPasswordAsync(first);
+            UpdatePasswordStatus();
+            await DisplayAlertAsync("Change password", "Password updated.", "OK");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Password change failed: {ex}");
+            await DisplayAlertAsync("Change password", $"Failed: {ex.Message}", "OK");
         }
     }
 }

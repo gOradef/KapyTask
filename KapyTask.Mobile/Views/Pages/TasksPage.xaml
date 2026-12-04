@@ -10,6 +10,16 @@
 
     <ScrollView VerticalScrollBarVisibility="Never">
         <VerticalStackLayout Padding="10,0,10,30" Spacing="20">
+            
+            <Label x:Name="DebugLabel"
+                   IsVisible="False"
+                   IsEnabled="False"
+                   FontAttributes="Bold"
+                   HorizontalOptions="Center"
+                   TextColor="IndianRed"
+                   Style="{StaticResource SubHeadline}"
+                   Text="DEBUG MODE!"/>
+            
             <Image
                 Margin="-15,0"
                 Aspect="Fill"

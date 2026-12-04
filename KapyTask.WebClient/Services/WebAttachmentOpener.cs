@@ -6,12 +6,14 @@ namespace KapyTask.WebClient.Services;
 
 public class WebAttachmentOpener(IJSRuntime js) : IAttachmentOpener
 {
-    public async Task OpenAsync(AttachmentDto attachment)
+    public async Task OpenAsync(AttachmentDto a)
     {
-        var url = attachment.AttachmentType == AttachmentType.WebLink
-            ? attachment.Path
-            : $"/api/attachments/{attachment.Id}";
-
-        await js.InvokeVoidAsync("open", url, "_blank");
+        HttpClient http = new();
+        using var resp = await http.GetAsync($"api/attachments/{a.Id}/download",
+            HttpCompletionOption.ResponseHeadersRead);
+        resp.EnsureSuccessStatusCode();
+        await using var stream = await resp.Content.ReadAsStreamAsync();
+        using var sref = new DotNetStreamReference(stream);
+        await js.InvokeVoidAsync("kapy.downloadFile", a.Name, sref);
     }
 }

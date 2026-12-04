@@ -81,6 +81,7 @@
         <PackageReference Include="Plugin.LocalNotification" Version="14.1.2" />
         <PackageReference Include="QRCoder" Version="1.9.0" />
         <PackageReference Include="Shiny.Net.HttpServer" Version="3.0.0" />
+        <PackageReference Include="Shiny.Net.HttpServer.Jwt" Version="3.0.0" />
         <PackageReference Include="SourceGear.sqlite3" Version="3.53.4" />
         <PackageReference Include="sqlite-net-pcl" Version="1.9.172" />
     </ItemGroup>

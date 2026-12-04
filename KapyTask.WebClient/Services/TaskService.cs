@@ -1,5 +1,7 @@
 using System.Net;
+using System.Net.Http.Json;
 using System.Text;
+using System.Text.Json;
 using KapyTask.Shared.Models;
 using KapyTask.WebClient.Api;
 using Microsoft.JSInterop;
@@ -9,23 +11,20 @@ namespace KapyTask.WebClient.Services;
 
 public class TaskService(IIKapyTaskApi api, HttpClient http, IJSRuntime js, AuthState auth)
 {
-    // ===== Логин: заголовок ставится вручную, поэтому не через Refit =====
-    // Сейчас /api/login всегда отвечает "1.0" и ничего не проверяет.
-    public async Task LoginAsync(string user, string pass)
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    public async Task LoginAsync(string password)
     {
-        var basic = "Basic " + Convert.ToBase64String(Encoding.UTF8.GetBytes($"{user}:{pass}"));
-        using var req = new HttpRequestMessage(HttpMethod.Get, "api/login");
-        req.Headers.TryAddWithoutValidation("Authorization", basic);
-        using var resp = await http.SendAsync(req);
+        using var resp = await http.PostAsJsonAsync("api/auth/login",
+            new LoginRequest { Username = "owner", Password = password }, Json);
 
         if (resp.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.Unauthorized)
-            throw new Exception("Неверный логин или пароль");
+            throw new Exception("Неверный пароль или вход временно заблокирован");
         resp.EnsureSuccessStatusCode();
 
-        // Токеном считаем только строку, похожую на JWT; иначе остаёмся на Basic
-        var body = (await resp.Content.ReadAsStringAsync()).Trim().Trim('"');
-        var looksLikeJwt = body.Count(c => c == '.') == 2;
-        await auth.SetAsync(looksLikeJwt ? "Bearer " + body : basic);
+        var r = await resp.Content.ReadFromJsonAsync<LoginResponse>(Json)
+                ?? throw new Exception("Пустой ответ сервера");
+        await auth.SetAsync("Bearer " + r.Token);
     }
 
     // ===== Задачи (Refit) =====
@@ -57,14 +56,8 @@ public class TaskService(IIKapyTaskApi api, HttpClient http, IJSRuntime js, Auth
         });
     }
 
-    // ===== Скачивание: нужен поток для JS, в спецификации у ответа нет схемы =====
     public async Task DownloadAsync(AttachmentDto a)
     {
-        using var resp = await http.GetAsync($"api/attachments/{a.Id}/download",
-            HttpCompletionOption.ResponseHeadersRead);
-        resp.EnsureSuccessStatusCode();
-        await using var stream = await resp.Content.ReadAsStreamAsync();
-        using var sref = new DotNetStreamReference(stream);
-        await js.InvokeVoidAsync("kapy.downloadFile", a.Name, sref);
+        await a.OpenAsync();
     }
 }

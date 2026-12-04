@@ -1,15 +1,35 @@
+using KapyTask.Shared.Models;
 using Shiny.Net.HttpServer;
+using Shiny.Net.HttpServer.Jwt;
+using Shiny.Net.HttpServer.Security;
 
 namespace KapyTask.Mobile.ServerApi;
 
-[Route("/api")]
-internal class ServerAuth
+[Route("/api/auth")]
+internal class ServerAuth(AuthService auth, JwtTokenGenerator tokens)
 {
-    [Get("/login")]
-    [Produces(200)]
-    [Produces(403)]
-    public Task<IActionResult> Login()
+    /// <summary>Checks the password and issues a JWT</summary>
+    [Post("/login")]
+    [AllowAnonymous]
+    [Produces(200, typeof(LoginResponse))]
+    [Produces(401)]
+    public async Task<IActionResult> Login([FromBody] LoginRequest request)
     {
-        return Task.FromResult<IActionResult>(new OkObjectResult("1.0"));
+        if (!await auth.VerifyAsync(request.Password))
+            return new UnauthorizedResult();
+
+        var descriptor = new JwtTokenDescriptor
+        {
+            Issuer = AuthService.Issuer,
+            Audiences = { AuthService.Audience },
+            Subject = "owner",
+            Lifetime = AuthService.TokenLifetime
+        };
+
+        return new OkObjectResult(new LoginResponse
+        {
+            Token = tokens.Create(descriptor),
+            ExpiresAt = DateTime.UtcNow + AuthService.TokenLifetime
+        });
     }
 }

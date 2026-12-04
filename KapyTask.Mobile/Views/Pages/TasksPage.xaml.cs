@@ -83,6 +83,9 @@ public partial class TasksPage : ContentPage, INotifyPropertyChanged
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+#if DEBUG
+        DebugLabel.IsVisible = true;
+#endif
         _ = UpdateTasksAsync();
     }
 

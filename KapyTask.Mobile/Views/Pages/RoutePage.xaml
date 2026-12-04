@@ -25,6 +25,12 @@
                     <Button Text="Stop"  Clicked="OnStopClicked"  IsEnabled="{Binding CanStopServer}" />
                 </HorizontalStackLayout>
 
+                <HorizontalStackLayout Spacing="12">
+                    <Button Text="Change password" Clicked="OnChangePasswordClicked" />
+                </HorizontalStackLayout>
+
+                <Label x:Name="PasswordStatusLabel" FontSize="12" />
+
                 <!-- QR code -->
                 <Image Source="{Binding QrCodeImage}"
                        IsVisible="{Binding HasQrCode}"

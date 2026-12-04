@@ -5,6 +5,7 @@ using CommunityToolkit.Maui.Core;
 using CommunityToolkit.Maui;
 using KapyTask.Mobile.Database;
 using KapyTask.Mobile.Database.Repositories;
+using KapyTask.Mobile.ServerApi;
 using KapyTask.Mobile.Services;
 using KapyTask.Shared.Repositories;
 using KapyTask.Shared.Services;
@@ -12,6 +13,7 @@ using Plugin.LocalNotification;
 using Plugin.LocalNotification.EventArgs;
 using Shiny.Net.HttpServer;
 using Shiny.Net.HttpServer.FileBrowser;
+using Shiny.Net.HttpServer.Jwt;
 using Shiny.Net.HttpServer.OpenApi;
 using Shiny.Net.HttpServer.Security;
 using Shiny.Net.HttpServer.StaticFiles;
@@ -32,21 +34,30 @@ public static class MauiProgram
             fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
             fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
         }).UseMauiCommunityToolkit();
+
+        var authService = new AuthService();
         builder.Services.AddSingleton<KapyTaskDatabase>();
+        builder.Services.AddSingleton<AuthService>();
         builder.Services.AddSingleton<ITaskRepository, SqliteTaskRepository>();
         builder.Services.AddSingleton<IAttachmentRepository, SqliteAttachmentRepository>();
         builder.Services.AddSingleton<IAttachmentOpener, MauiAttachmentOpener>();
-        
         
         builder.Services.AddShinyHttpServer(
             http =>
             {
                 http.Options.Address = IPAddress.Any;
                 http.Options.Port = 8080;
-
+                http.AddAuthentication().AddJwtBearer(o =>
+                {
+                    o.Issuer = AuthService.Issuer;
+                    o.Audience = AuthService.Audience;
+                    o.SigningKey = authService.SigningKey;
+                });
+                ;
+                http.AddAuthorization();
                 http.Configure(server =>
                 {
-                    server.MapGet("/ping", ctx => ctx.Response.WriteAsync("pong"));
+                    server.MapGet("/ping", ctx => ctx.Response.WriteAsync("pong")).AllowAnonymous();
                    
                     
                     // server.MapFileBrowser("/files", o =>
@@ -95,7 +106,7 @@ public static class MauiProgram
                             PrecompressedEncodings = ["br", "gzip"]
                         }
                     );
-                    server.MapOpenApi();
+                    server.MapOpenApi().AllowAnonymous();
                 });
             },
             autoStart: false

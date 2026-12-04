@@ -5,6 +5,7 @@ using Shiny.Net.HttpServer;
 namespace KapyTask.Mobile.ServerApi;
 
 [Route("/api/attachments")]
+[Authorize]
 internal class ServerAttachments(IAttachmentRepository attachmentRepository)
 {
     [Get("/{id:int}/download")]

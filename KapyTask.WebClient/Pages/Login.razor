@@ -5,21 +5,20 @@
 <h3>Вход</h3>
 
 <div style="max-width:320px">
-    <input class="form-control mb-2" placeholder="Логин" @bind="_user" />
     <input class="form-control mb-2" type="password" placeholder="Пароль" @bind="_pass" />
     <button class="btn btn-primary" @onclick="DoLogin" disabled="@_busy">Войти</button>
     @if (_error != null) { <div class="text-danger mt-2">@_error</div> }
 </div>
 
 @code {
-    private string _user = "", _pass = "";
+    private string _pass = "";
     private string? _error;
     private bool _busy;
 
     private async Task DoLogin()
     {
         _busy = true; _error = null;
-        try { await Svc.LoginAsync(_user, _pass); Nav.NavigateTo("/"); }
+        try { await Svc.LoginAsync(_pass); Nav.NavigateTo("/"); }
         catch (Exception ex) { _error = ex.Message; }
         finally { _busy = false; }
     }

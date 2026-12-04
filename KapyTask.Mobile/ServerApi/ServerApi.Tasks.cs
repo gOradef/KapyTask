@@ -5,6 +5,7 @@ using Shiny.Net.HttpServer;
 namespace KapyTask.Mobile.ServerApi;
 
 [Route("/api/tasks")]
+[Authorize]
 internal class ServerTasks(ITaskRepository tasks, IAttachmentRepository attachmentRepository)
 {
     /// <summary>Returns all tasks of user</summary>

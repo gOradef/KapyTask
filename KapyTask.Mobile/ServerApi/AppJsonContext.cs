@@ -13,4 +13,6 @@ namespace KapyTask.Mobile.ServerApi;
 [JsonSerializable(typeof(List<DisciplineDto>))]
 [JsonSerializable(typeof(DeviceDto))]
 [JsonSerializable(typeof(AttachmentUploadDto))]
+[JsonSerializable(typeof(LoginRequest))]
+[JsonSerializable(typeof(LoginResponse))]
 public partial class AppJsonContext : JsonSerializerContext;
