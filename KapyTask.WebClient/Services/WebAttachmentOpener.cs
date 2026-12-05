@@ -4,11 +4,10 @@ using Microsoft.JSInterop;
 
 namespace KapyTask.WebClient.Services;
 
-public class WebAttachmentOpener(IJSRuntime js) : IAttachmentOpener
+public class WebAttachmentOpener(IJSRuntime js, HttpClient http) : IAttachmentOpener
 {
     public async Task OpenAsync(AttachmentDto a)
     {
-        HttpClient http = new();
         using var resp = await http.GetAsync($"api/attachments/{a.Id}/download",
             HttpCompletionOption.ResponseHeadersRead);
         resp.EnsureSuccessStatusCode();
