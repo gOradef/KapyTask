@@ -9,7 +9,7 @@ using Refit;
 
 namespace KapyTask.WebClient.Services;
 
-public class TaskService(IIKapyTaskApi api, HttpClient http, IJSRuntime js, AuthState auth)
+public class TaskService(IKapyTaskApi api, HttpClient http, IJSRuntime js, AuthState auth)
 {
     private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
@@ -60,4 +60,7 @@ public class TaskService(IIKapyTaskApi api, HttpClient http, IJSRuntime js, Auth
     {
         await a.OpenAsync();
     }
+    
+    public async Task<List<DisciplineDto>> GetDisciplinesAsync() =>
+        (await api.GetDisciplines()).ToList();
 }

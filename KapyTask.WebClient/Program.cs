@@ -16,7 +16,7 @@ var http = new HttpClient { BaseAddress = new Uri(builder.HostEnvironment.BaseAd
 builder.Services.AddSingleton(http);
 builder.Services.AddSingleton<IAttachmentOpener, WebAttachmentOpener>();
 builder.Services.AddSingleton<AuthState>();
-builder.Services.AddSingleton<IIKapyTaskApi>(_ => RestService.For<IIKapyTaskApi>(http));
+builder.Services.AddSingleton<IKapyTaskApi>(_ => RestService.For<IKapyTaskApi>(http));
 builder.Services.AddScoped<TaskService>();
 
 var host = builder.Build();

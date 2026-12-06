@@ -61,7 +61,7 @@
                                             FontAttributes="Bold, Italic"
                                             FontSize="12"
                                             Scale="1.05"
-                                            Text="{Binding Discipline.Name}"
+                                            Text="{Binding DisciplineNameComputed}"
                                             TextColor="{Binding Discipline.Color}" />
                                         <Label
                                             FontSize="12"

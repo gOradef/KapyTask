@@ -38,20 +38,20 @@ public partial class KapyTaskDatabase
             var attachments = await db.Table<KAttachmentItem>().ToListAsync();
             
             return tasks
-                .Join(disciplines, 
-                    task => task.DisciplineId, 
+                .GroupJoin(disciplines,
+                    task => task.DisciplineId,
                     discipline => discipline.Id,
-                    (task, discipline) =>
+                    (task, matches) =>
                     {
-                        task.Discipline = discipline;
+                        task.Discipline = matches.FirstOrDefault(); // may be null
                         return task;
                     })
-                .GroupJoin(attachments, 
-                    task => task.Id, 
+                .GroupJoin(attachments,
+                    task => task.Id,
                     attachment => attachment.TaskId,
                     (task, taskAttachments) =>
                     {
-                        task.Attachments = taskAttachments.ToList(); 
+                        task.Attachments = taskAttachments.ToList();
                         return task;
                     })
                 .ToList();

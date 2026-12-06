@@ -3,7 +3,7 @@
   "namespace": "KapyTask.WebClient.Api",
   "naming": {
     "useOpenApiTitle": false,
-    "interfaceName": "IKapyTaskApi"
+    "interfaceName": "KapyTaskApi"
   },
   "generateContracts": false,
   "additionalNamespaces": [ "KapyTask.Shared.Models" ]

@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <!-- For unit testing -->
-<!--        <TargetFrameworks>net10.0;net10.0-android;</TargetFrameworks>-->
+<!--        <TargetFrameworks>net10.0;</TargetFrameworks>-->
         <TargetFrameworks>net10.0-android;</TargetFrameworks>
 
         <!--        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows11.0.19041.0</TargetFrameworks>-->
@@ -97,11 +97,12 @@
         <Compile Remove="**\*.xaml.cs" />
         <MauiXaml Remove="**/*.xaml" />
     </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
+    </ItemGroup>
 
     <ItemGroup Condition="'$(TargetFramework)' != 'net10.0'">
-        <PackageReference Include="CommunityToolkit.Maui" Version="13.0.0" />
         <PackageReference Include="CommunityToolkit.Maui.Core" Version="14.1.0" />
-        <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
         <PackageReference Include="Plugin.LocalNotification" Version="14.1.2" />
         <PackageReference Include="HorusStudio.Maui.MaterialDesignControls" Version="10.0.1" />
     </ItemGroup>

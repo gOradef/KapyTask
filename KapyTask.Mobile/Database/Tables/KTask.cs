@@ -1,5 +1,5 @@
+using KapyTask.Mobile.Database.Enums;
 using SQLite;
-using static KapyTask.Mobile.Database.DaysLeftRecord;
 
 namespace KapyTask.Mobile.Database.Tables;
 
@@ -13,7 +13,7 @@ public class KTask
     public int Id { get; set; }
 
     [Indexed]
-    public int? DisciplineId { get; set; } // Store only the Discipline ID
+    public int? DisciplineId { get; set; }
 
     [NotNull]
     public string Name { get; set; } = string.Empty;
@@ -80,4 +80,9 @@ public class KTask
     }
 
     [Ignore] public bool IsHasNotification => NotificationTimeUnix is not null;
+
+
+    [Ignore]
+    public string DisciplineNameComputed =>
+        Discipline != null ? Discipline.Name : "Не установлено";
 }

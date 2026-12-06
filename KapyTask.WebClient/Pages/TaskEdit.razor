@@ -24,10 +24,16 @@ else
             <label class="form-label">Описание</label>
             <InputTextArea class="form-control" rows="4" @bind-Value="_task.Description" />
         </div>
-        @if (!string.IsNullOrEmpty(_task.DisciplineName))
-        {
-            <div class="mb-2 text-muted">Дисциплина: @_task.DisciplineName</div>
-        }
+        <div class="mb-2">
+            <label class="form-label">Дисциплина</label>
+            <InputSelect class="form-select" @bind-Value="_task.DisciplineId">
+                <option value="">— выберите дисциплину —</option>
+                @foreach (var d in _disciplines)
+                {
+                    <option value="@d.Id">@d.Name</option>
+                }
+            </InputSelect>
+        </div>
         <div class="row">
             <div class="col-md-6 mb-2">
                 <label class="form-label">Дедлайн</label>
@@ -57,6 +63,7 @@ else
 @code {
     [Parameter] public int? Id { get; set; }
     private TaskDto? _task;
+    private List<DisciplineDto> _disciplines = [];
     private string? _error;
     private bool _saved;
 
@@ -66,6 +73,9 @@ else
         _saved = false; _error = null;
         try
         {
+            if (_disciplines.Count == 0)
+                _disciplines = await Svc.GetDisciplinesAsync();
+
             _task = Id == null ? new TaskDto() : await Svc.GetTaskAsync(Id.Value);
             if (_task == null) _error = "Задача не найдена";
         }
@@ -75,9 +85,15 @@ else
     private async Task Save()
     {
         _error = null;
+        var isDisciplineSetted = _task!.DisciplineId is null;
+
         try
         {
-            var isNew = _task!.Id == 0;
+            _task.DisciplineName = isDisciplineSetted ?
+                _disciplines.FirstOrDefault(d => d.Id == _task.DisciplineId)?.Name 
+                : null;
+
+            var isNew = _task.Id == 0;
             _task = await Svc.SaveTaskAsync(_task);
             if (isNew) Nav.NavigateTo($"/tasks/{_task.Id}");   // остаёмся на странице, чтобы добавить вложения
             else _saved = true;

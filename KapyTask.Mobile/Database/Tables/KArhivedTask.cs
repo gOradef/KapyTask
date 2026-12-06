@@ -1,5 +1,5 @@
+using KapyTask.Mobile.Database.Enums;
 using SQLite;
-using static KapyTask.Mobile.Database.DaysLeftRecord;
 
 namespace KapyTask.Mobile.Database.Tables;
 
@@ -70,7 +70,7 @@ public class ArchivedKTask : KTask
     }
 
     [Ignore] 
-    public new bool IsHasDescription => Description is not null && Description != "";
+    public bool IsHasDescription => Description is not null && Description != "";
     
     public ArchivedKTask() {}
     public ArchivedKTask(KTask task)

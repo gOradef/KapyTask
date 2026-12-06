@@ -377,12 +377,6 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
             await DisplayAlertAsync("Ошибка", "Введите название задачи", "OK");
             return;
         }
-        if (SelectedDiscipline == null)
-        {
-            await DisplayAlertAsync("Ошибка", "Введите название задачи", "OK");
-            return;
-        }
-
         if (IsNewTask)
         {
             await db.Tasks.InsertTask(KTask);
@@ -402,7 +396,6 @@ public partial class TaskEditModal : ContentPage, INotifyPropertyChanged
         KTask.Attachments = DisplayedAttachments.ToList();
         await db.Attachments.SetAttachmentsForTask(DisplayedAttachments.ToList(), KTask.Id);
         await Navigation.PopModalAsync();
-        return;
     }
     
     /// <summary>
