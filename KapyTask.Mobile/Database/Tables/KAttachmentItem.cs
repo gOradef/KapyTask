@@ -20,20 +20,15 @@ public class KAttachmentItem
     public string Path { get; set; }
     public string Name { get; set; }
 
-    public async Task OpenAsync()
+    public static implicit operator AttachmentDto(KAttachmentItem item) => new AttachmentDto
     {
-        var dto = new AttachmentDto
-        {
-            Id = Id,
-            TaskId = TaskId,
-            AttachmentType = AttachmentType,
-            Path = Path,
-            Name = Name,
-            MarkDeleted = MarkDeleted
-        };
-
-        await dto.OpenAsync();
-    }
+        AttachmentType = item.AttachmentType,
+        Id = item.Id,
+        TaskId = item.TaskId,
+        MarkDeleted = item.MarkDeleted,
+        Name = item.Name,
+        Path = item.Path
+    };
     
     [Ignore] 
     public bool MarkDeleted { get; set; }
